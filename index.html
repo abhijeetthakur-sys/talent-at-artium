@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" class="boot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Talent at Artium</title>
+<meta name="description" content="Artium Academy's Talent Development Department: ATDP, unMute and Artium Originals. Train, perform, release.">
+<meta property="og:title" content="Talent at Artium">
+<meta property="og:description" content="Train with ATDP. Perform at unMute. Release with Artium Originals.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#050306">
+<link rel="icon" type="image/svg+xml" href="img/brand/artium-crest.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" data-taa-font>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="preload" as="image" href="img/brand/atdp-mark.png">
+<link rel="preload" as="image" href="img/brand/originals-mark.png">
+<script src="avenues.js" data-avenue="talent" data-arrive-to=".bar .crest"></script>
+<script src="voices.js"></script>
+<script>
+  /* decide before first paint: play the opening, or arrive straight at the avenues */
+  (function () {
+    var h = document.documentElement, seen = false;
+    try { seen = localStorage.getItem('taa.introSeen') === '1'; } catch (e) {}
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && (/[?&]intro\b/.test(location.search) || !seen)) h.classList.add('intro');
+  })();
+</script>
+<style>
+:root{
+  --space:#050306; --ivory:#F4ECDF; --ivory-2:rgba(244,236,223,.64); --ivory-3:rgba(244,236,223,.4); --hair:rgba(244,236,223,.16);
+  --atdp:#E8A33D; --unmute:#E00073; --originals:#4C6FFF;
+  --out:cubic-bezier(.16,1,.3,1); --inout:cubic-bezier(.76,0,.24,1);
+  --display:'Archivo',system-ui,-apple-system,sans-serif; --serif:'Instrument Serif',Georgia,serif;
+  --pad:clamp(18px,3.2vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--space)}
+body{color:var(--ivory);font-family:var(--display);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ivory);outline-offset:4px;border-radius:6px}
+
+/* ---- layers, back to front ---- */
+#cosmos{position:fixed;inset:0;width:100%;height:100%;z-index:2;display:block}
+#flatcards{position:fixed;inset:0;z-index:3;pointer-events:none}
+.voices{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;transition:opacity 1s}
+.veil{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 48%,transparent 55%,rgba(2,1,3,.55) 100%)}
+.grain{position:fixed;inset:-50%;z-index:7;pointer-events:none;opacity:.075;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .9s steps(5) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+
+/* ---- the Artium crest (official geometry, white) ---- */
+.crest{display:block;overflow:visible}
+.crest .shield{fill:#fff}
+
+/* ---- header: crest and name as one lockup ---- */
+.bar{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--pad) * .62) var(--pad);pointer-events:none}
+.bar>*{pointer-events:auto}
+.mark{display:inline-flex;align-items:center;gap:11px;padding:6px 0;min-height:44px}
+.mark .crest{height:34px;width:auto}
+.mark .lock{display:grid;line-height:1}
+.mark .lock b{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:15px;letter-spacing:.045em}
+.mark .lock span{margin-top:4px;font-size:11.5px;font-weight:450;letter-spacing:.01em;color:var(--ivory-2);white-space:nowrap}
+.ctrl{display:flex;gap:clamp(14px,2.2vw,28px);align-items:center}
+.ctrl button{white-space:nowrap;display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:12.5px;font-weight:500;letter-spacing:.01em;color:var(--ivory-2);transition:color .3s}
+.ctrl button:hover{color:var(--ivory)}
+.ctrl button[hidden]{display:none}
+.bars{display:inline-flex;gap:2px;align-items:flex-end;height:11px}
+.bars i{display:block;width:2px;height:3px;background:currentColor;border-radius:1px}
+#sound[aria-pressed="true"]{color:var(--ivory)}
+#sound[aria-pressed="true"] .bars i{animation:bar 1.1s ease-in-out infinite alternate}
+#sound[aria-pressed="true"] .bars i:nth-child(2){animation-delay:-.4s}
+#sound[aria-pressed="true"] .bars i:nth-child(3){animation-delay:-.75s}
+@keyframes bar{from{height:3px}to{height:11px}}
+.mark,.ctrl{opacity:0;transition:opacity 1.4s ease}
+html.docked .mark,html.docked .ctrl{opacity:1}
+
+/* ---- the opening: Artium's star, then the crest, then the light ---- */
+.genesis{position:fixed;left:50%;top:44%;z-index:10;transform:translate(-50%,-50%);display:none;justify-items:center;text-align:center;pointer-events:none;width:min(44ch,88vw)}
+html.intro .genesis{display:grid}
+.genesis .crest{height:clamp(120px,19vh,176px);width:auto}
+.genesis .shield{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:2.2;stroke-opacity:.8;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke}
+.genesis .star{fill:#FFF6E6;opacity:0;transform-box:fill-box;transform-origin:50% 50%;transform:scale(.5) rotate(-12deg);
+  filter:drop-shadow(0 0 6px rgba(255,236,205,.95)) drop-shadow(0 0 22px rgba(255,214,160,.6)) drop-shadow(0 0 60px rgba(255,196,130,.35))}
+html.g-star .genesis .star{opacity:1;transform:none;transition:opacity 1.4s ease,transform 2.2s var(--out)}
+html.g-draw .genesis .shield{stroke-dashoffset:0;transition:stroke-dashoffset 2s cubic-bezier(.45,.05,.2,1)}
+html.g-fill .genesis .shield{fill-opacity:.07;stroke-opacity:.92;transition:fill-opacity 1.6s ease,stroke-opacity 1.4s ease}
+.genesis .g-name{margin-top:clamp(20px,3.4vh,32px);display:grid;line-height:1;opacity:0}
+.genesis .g-name b{font-weight:800;text-transform:uppercase;font-size:clamp(28px,3.4vw,48px);letter-spacing:.04em;font-variation-settings:"wdth" 80;transition:font-variation-settings 1.8s var(--out)}
+.genesis .g-name span{margin-top:10px;font-size:clamp(13px,1.1vw,16px);letter-spacing:.02em;color:var(--ivory-2)}
+html.g-name .genesis .g-name{opacity:1;transition:opacity 1.2s ease}
+html.g-name .genesis .g-name b{font-variation-settings:"wdth" 125}
+.say{margin-top:clamp(18px,3vh,30px);font-size:clamp(15px,1.3vw,19px);line-height:1.5;font-weight:380;color:var(--ivory);text-wrap:balance}
+.say .w{opacity:0;filter:blur(5px);transition:opacity 1s ease,filter 1.2s var(--out)}
+.say .w.in{opacity:.86;filter:blur(0)}
+html.g-flare .genesis .star{transform:scale(1.7);filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 40px rgba(255,220,170,.9)) drop-shadow(0 0 120px rgba(255,200,140,.6));transition:transform .5s var(--out),filter .5s ease}
+html.g-flare .genesis .shield,html.g-flare .genesis .g-name,html.g-flare .say{opacity:0;filter:blur(8px);transition:opacity 1s ease,filter 1.1s ease}
+html.g-gone .genesis{opacity:0;transition:opacity .8s ease}
+.skip{position:fixed;right:var(--pad);bottom:calc(var(--pad) * .7);z-index:21;min-height:44px;font-size:12.5px;font-weight:500;color:var(--ivory-2);opacity:0;pointer-events:none;transition:opacity .6s,color .3s}
+.skip:hover{color:var(--ivory)}
+html.intro .skip{opacity:1;pointer-events:auto;transition-delay:1.2s}
+html.docked .skip{opacity:0;pointer-events:none;transition-delay:0s}
+
+/* ---- the three avenues: real links over the bodies, each titled by its own logo ---- */
+.routes{list-style:none}
+.route{position:fixed;left:0;top:0;z-index:12;border-radius:50%;display:block;will-change:transform;-webkit-tap-highlight-color:transparent}
+.route:focus-visible{outline:none}
+.route::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid var(--c);opacity:0;transform:scale(.94);transition:opacity .35s,transform .5s var(--out)}
+.route:focus-visible::before{opacity:.9;transform:none}
+.label{position:absolute;left:50%;top:100%;width:max-content;max-width:min(30ch,80vw);transform:translate(-50%,12px);text-align:center;display:grid;justify-items:center;pointer-events:none}
+.route[data-side="right"] .label{left:100%;top:50%;transform:translate(12px,-50%);text-align:left;justify-items:start;max-width:min(22ch,46vw)}
+.route[data-side="left"] .label{left:auto;right:100%;top:50%;transform:translate(-12px,-50%);text-align:right;justify-items:end;max-width:min(22ch,46vw)}
+.label em{font-family:var(--serif);font-style:italic;font-size:clamp(15px,1.2vw,18px);line-height:1;color:var(--ivory-2);opacity:0;transition:opacity 1s ease .3s}
+.logo{display:block;margin-top:8px;height:var(--h);opacity:0;transform:translateY(6px) scale(.96);transform-origin:50% 0;
+  transition:opacity 1.1s ease,transform 1.4s var(--out),filter .6s ease;filter:brightness(.92)}
+.route[data-side="right"] .logo{transform-origin:0 50%}.route[data-side="left"] .logo{transform-origin:100% 50%}
+.logo img,.logo svg{display:block;height:100%;width:auto}
+.logo svg{color:#fff}
+.logo svg .bar{transition:opacity .09s linear}
+.route[data-k=atdp]{--h:58px}.route[data-k=unmute]{--h:46px}.route[data-k=originals]{--h:40px}
+.label .line{margin-top:12px;font-size:13px;line-height:1.45;color:var(--ivory-2);max-height:0;opacity:0;overflow:hidden;transition:opacity .4s ease,max-height .5s var(--out)}
+.route.shown .label em{opacity:1}
+.route.shown .logo{opacity:1;transform:none}
+.route.is-on .logo{transform:scale(1.22);filter:brightness(1.08)}
+.route.is-on .label .line{opacity:1;max-height:4.5em;margin-top:calc(12px + var(--h) * .32);transition:opacity .6s ease .15s,max-height .6s var(--out),margin-top .6s var(--out)}
+html.focusing .route:not(.is-on) .label{opacity:.2;transition:opacity .6s ease}
+.route .label{transition:opacity .6s ease}
+html.intro .routes,html.leaving .routes{pointer-events:none}
+html.leaving .label,html.leaving .bar,html.leaving .voices{opacity:0;transition:opacity .3s}
+
+/* ---- voices ---- */
+.q{position:absolute;left:0;top:0;max-width:min(25ch,62vw);opacity:0;will-change:transform}
+.q blockquote{font-family:var(--serif);font-style:italic;font-size:clamp(16px,1.35vw,20px);line-height:1.3;color:var(--ivory);opacity:.82;filter:blur(6px);transition:filter 1.8s var(--out)}
+.q blockquote::before{content:"\201C"}.q blockquote::after{content:"\201D"}
+.q figcaption{margin-top:9px;font-size:11.5px;letter-spacing:.01em;color:var(--ivory-3);line-height:1.35}
+.q figcaption b{display:block;font-weight:600;color:var(--ivory-2)}
+.q.in{opacity:1;transition:opacity 1.8s ease}
+.q.in blockquote{filter:blur(0)}
+.q.out{opacity:0;transition:opacity 1.5s ease}
+html.focusing .voices{opacity:.12;transition:opacity .5s}
+
+/* ---- the still version (no WebGL, or reduced motion) ---- */
+html.flat #cosmos{opacity:0;transition:opacity 1.4s ease}
+html.flat.lit #cosmos{opacity:1}
+.cardset img{position:absolute;left:0;top:0;width:auto;border-radius:6px;object-fit:cover;opacity:0;transition:opacity .6s ease;box-shadow:0 20px 50px -20px #000}
+.cardset.on img{opacity:1}
+
+@media (max-width:700px){
+  .route[data-k=atdp]{--h:42px}.route[data-k=unmute]{--h:34px}.route[data-k=originals]{--h:29px}
+  .route.is-on .logo{transform:scale(1.15)}
+  .label .line{display:none}
+  .ctrl{gap:14px}.ctrl button{font-size:12px;gap:7px}
+  .bar{padding-left:16px;padding-right:16px}
+  .mark{gap:9px}.mark .crest{height:28px}.mark .lock b{font-size:13px}.mark .lock span{font-size:10.5px}
+  .genesis{top:42%}
+}
+@media (max-width:380px){ #replay .long{display:none} }
+@media (prefers-reduced-motion:reduce){
+  .grain{animation:none}
+  .logo{transform:none!important;transition:opacity .6s ease}
+}
+</style>
+</head>
+<body>
+<canvas id="cosmos" aria-hidden="true"></canvas>
+<div id="flatcards" aria-hidden="true"></div>
+<div class="voices" id="voices" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="mark" href="./" data-solid aria-label="Talent at Artium, Artium Academy">
+    <svg class="crest" viewBox="381.16 50.43 542.11 678.84" aria-hidden="true"><path class="shield" d="M661.29,348.17c-1.52,5.66-2.87,11.4-4.06,17.16-1.55,2.25-2.87,4.19-3.75,5.61-14.32,22.7-29.68,44.86-46.61,65.7-16.88,20.76-34.67,41.13-53.96,59.75-1.29,1.24-4.5,3.28-7.52,5.35h-.03c2.43-40.05,34.96-84.41,61.46-112.36,15.3-16.19,32.03-30.36,50.88-42.22,1.14-.7,2.33-1.35,3.49-2.07,0,1.03.02,2.07.1,3.08Z"/><path class="shield" d="M901.61,68.42c-72.08-10.47-155.52-17.94-248.2-17.99-94.22-.08-178.94,7.55-251.93,18.2-11.68,1.71-20.32,11.76-20.32,23.58v362.27c0,152.2,123.74,277.44,275.94,274.75,118.91-2.12,219.38-81.16,253.61-189.38-71.62,28.98-169.74,65.76-226.05.18-7.49-8.74-13.49-18.54-18.2-29.01-1.06,1.24-2.09,2.51-3.15,3.78-22.42,26.5-47.08,57.16-77.93,74.25-36.24,20.06-80.38,15.9-108.76-15.44-51.71-57.06-12.7-145.97,23.96-200.37,35.91-53.26,85.55-98.66,144.19-125.65,33.2-15.28,74.88-31.85,105.02-.46,8.35,8.68,13.14,18.97,15.41,30.01,3.57,4.32,6.46,9.26,8.4,14.74,13.47,37.72-7.68,75.39-27.61,107.71-.46,3.96-.83,7.91-1.03,11.89-.83,16.63-3.65,54.53,10.24,67.12,13.59,12.33,46.79-.8,61.32-5.09,32.24-9.52,63.55-21.98,94.78-34.34,3.87-1.53,7.97-2.31,11.97-2.4V93.55c0-12.59-9.2-23.32-21.66-25.13ZM677.35,136.54c-10.36,2.1-18.45,10.19-20.55,20.54l-4.58,22.57-4.59-22.57c-2.1-10.35-10.19-18.44-20.54-20.54l-22.57-4.59,22.57-4.58c10.35-2.1,18.44-10.19,20.54-20.55l4.59-22.56,4.58,22.56c2.1,10.36,10.19,18.45,20.55,20.55l22.56,4.58-22.56,4.59Z"/></svg>
+    <span class="lock" aria-hidden="true"><b>Talent</b><span>at Artium Academy</span></span>
+  </a>
+  <div class="ctrl" data-solid>
+    <button id="sound" type="button" aria-pressed="false" hidden><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="state">Sound off</span></button>
+    <button id="replay" type="button" hidden><span>Replay<span class="long"> intro</span></span></button>
+  </div>
+</header>
+
+<div class="genesis" aria-hidden="true">
+  <svg class="crest" viewBox="381.16 50.43 542.11 678.84"><path class="shield" pathLength="1" d="M661.29,348.17c-1.52,5.66-2.87,11.4-4.06,17.16-1.55,2.25-2.87,4.19-3.75,5.61-14.32,22.7-29.68,44.86-46.61,65.7-16.88,20.76-34.67,41.13-53.96,59.75-1.29,1.24-4.5,3.28-7.52,5.35h-.03c2.43-40.05,34.96-84.41,61.46-112.36,15.3-16.19,32.03-30.36,50.88-42.22,1.14-.7,2.33-1.35,3.49-2.07,0,1.03.02,2.07.1,3.08Z"/><path class="shield" pathLength="1" d="M901.61,68.42c-72.08-10.47-155.52-17.94-248.2-17.99-94.22-.08-178.94,7.55-251.93,18.2-11.68,1.71-20.32,11.76-20.32,23.58v362.27c0,152.2,123.74,277.44,275.94,274.75,118.91-2.12,219.38-81.16,253.61-189.38-71.62,28.98-169.74,65.76-226.05.18-7.49-8.74-13.49-18.54-18.2-29.01-1.06,1.24-2.09,2.51-3.15,3.78-22.42,26.5-47.08,57.16-77.93,74.25-36.24,20.06-80.38,15.9-108.76-15.44-51.71-57.06-12.7-145.97,23.96-200.37,35.91-53.26,85.55-98.66,144.19-125.65,33.2-15.28,74.88-31.85,105.02-.46,8.35,8.68,13.14,18.97,15.41,30.01,3.57,4.32,6.46,9.26,8.4,14.74,13.47,37.72-7.68,75.39-27.61,107.71-.46,3.96-.83,7.91-1.03,11.89-.83,16.63-3.65,54.53,10.24,67.12,13.59,12.33,46.79-.8,61.32-5.09,32.24-9.52,63.55-21.98,94.78-34.34,3.87-1.53,7.97-2.31,11.97-2.4V93.55c0-12.59-9.2-23.32-21.66-25.13ZM677.35,136.54c-10.36,2.1-18.45,10.19-20.55,20.54l-4.58,22.57-4.59-22.57c-2.1-10.35-10.19-18.44-20.54-20.54l-22.57-4.59,22.57-4.58c10.35-2.1,18.44-10.19,20.54-20.55l4.59-22.56,4.58,22.56c2.1,10.36,10.19,18.45,20.55,20.55l22.56,4.58-22.56,4.59Z"/><path class="star" d="M677.35,136.54c-10.36,2.1-18.45,10.19-20.55,20.54l-4.58,22.57-4.59-22.57c-2.1-10.35-10.19-18.44-20.54-20.54l-22.57-4.59,22.57-4.58c10.35-2.1,18.44-10.19,20.54-20.55l4.59-22.56,4.58,22.56c2.1,10.36,10.19,18.45,20.55,20.55l22.56,4.58-22.56,4.59Z"/></svg>
+  <p class="g-name"><b>Talent</b><span>at Artium Academy</span></p>
+  <p class="say" id="say">The Talent Development Department at Artium Academy finds learners who are ready for more. It trains them, puts them on a stage, and releases their music.</p>
+</div>
+
+<main>
+  <h1 class="sr">Talent at Artium, Artium Academy</h1>
+  <p class="sr">The Talent Development Department at Artium Academy finds learners who are ready for more. It trains them, puts them on a stage, and releases their music.</p>
+  <p class="sr">The picture shows the three avenues as three bodies of light on one path, born from the star in the Artium crest. ATDP is a cloud of light being gathered into a bright core. unMute is a cluster that pulses like a live room. Artium Originals is a turning disc, like a record. Photos from each avenue appear around it when it is chosen: ATDP&rsquo;s mentors and online sessions, unMute performers on stage, and Originals release artwork.</p>
+  <nav aria-label="The three avenues">
+    <ul class="routes">
+      <li><a class="route" href="atdp/" data-avenue-link="atdp" data-k="atdp" style="--c:var(--atdp)" aria-label="ATDP, the Artium Talent Programme. Train. Invitation-only grooming for Artium’s most promising learners.">
+        <span class="label"><em>Train</em><span class="logo logo-atdp"><img src="img/brand/atdp-mark.png" alt="" width="520" height="332"></span><span class="line">Invitation-only grooming for Artium&rsquo;s most promising learners.</span></span>
+      </a></li>
+      <li><a class="route" href="https://artiumunmute.vercel.app/" data-avenue-link="unmute" data-k="unmute" style="--c:var(--unmute)" aria-label="unMute. Perform. One evening, one city, Artium’s learners on a real stage.">
+        <span class="label"><em>Perform</em><span class="logo logo-unmute"><svg class="unmute-logo" aria-hidden="true" focusable="false" viewBox="0 0 645 229" fill="none" xmlns="http://www.w3.org/2000/svg"> <rect class="bar" x="71" y="144.479" width="29" height="5" rx="2.5" fill="#4B28E3"/> <rect class="bar" x="71" y="136.479" width="29" height="5" rx="2.5" fill="#762ECE"/> <rect class="bar" x="71" y="128.479" width="29" height="5" rx="2.5" fill="#B43DB3"/> <rect class="bar" x="71" y="120.479" width="29" height="5" rx="2.5" fill="#C658BF"/> <rect class="bar" x="71" y="112.479" width="29" height="5" rx="2.5" fill="#D379D4"/> <path d="M278.74 74.8469C291.725 74.8469 302.026 78.78 309.643 86.6461C317.384 94.5123 321.255 105.438 321.255 119.422V180.479H289.415V123.73C289.415 116.987 287.605 111.805 283.984 108.185C280.488 104.439 275.618 102.566 269.375 102.566C263.132 102.566 258.2 104.439 254.58 108.185C251.083 111.805 249.335 116.987 249.335 123.73V180.479H217.496V123.73C217.496 116.987 215.686 111.805 212.065 108.185C208.569 104.439 203.699 102.566 197.456 102.566C191.213 102.566 186.281 104.439 182.66 108.185C179.164 111.805 177.416 116.987 177.416 123.73V180.479H145.389V75.9706H177.416V89.0809C180.662 84.7108 184.908 81.2772 190.152 78.78C195.396 76.1579 201.327 74.8469 207.944 74.8469C215.81 74.8469 222.803 76.5325 228.921 79.9037C235.164 83.2749 240.033 88.082 243.529 94.325C247.15 88.5815 252.082 83.8992 258.325 80.2783C264.568 76.6573 271.373 74.8469 278.74 74.8469Z" fill="currentColor"/> <path d="M446.85 75.9706V180.479H414.824V166.244C411.577 170.864 407.145 174.61 401.526 177.482C396.032 180.229 389.914 181.602 383.172 181.602C375.181 181.602 368.126 179.854 362.008 176.358C355.89 172.737 351.145 167.556 347.774 160.813C344.403 154.071 342.717 146.142 342.717 137.027V75.9706H374.556V132.72C374.556 139.712 376.367 145.143 379.988 149.014C383.609 152.884 388.478 154.82 394.596 154.82C400.839 154.82 405.771 152.884 409.392 149.014C413.013 145.143 414.824 139.712 414.824 132.72V75.9706H446.85Z" fill="currentColor"/> <path d="M528.102 153.321V180.479H511.808C500.196 180.479 491.144 177.669 484.651 172.05C478.158 166.307 474.912 157.005 474.912 144.144V102.566H462.176V75.9706H474.912V50.4991H506.938V75.9706H527.915V102.566H506.938V144.519C506.938 147.64 507.688 149.888 509.186 151.261C510.684 152.635 513.181 153.321 516.677 153.321H528.102Z" fill="currentColor"/> <path d="M644.456 126.539C644.456 129.536 644.269 132.657 643.894 135.903H571.413C571.912 142.396 573.973 147.391 577.594 150.887C581.339 154.258 585.897 155.944 591.266 155.944C599.257 155.944 604.813 152.572 607.935 145.83H642.021C640.273 152.697 637.089 158.878 632.47 164.372C627.975 169.865 622.294 174.173 615.426 177.295C608.559 180.416 600.88 181.977 592.39 181.977C582.151 181.977 573.036 179.792 565.045 175.422C557.054 171.052 550.811 164.809 546.316 156.693C541.821 148.577 539.574 139.087 539.574 128.225C539.574 117.362 541.759 107.872 546.129 99.7565C550.624 91.6405 556.867 85.3975 564.858 81.0274C572.849 76.6573 582.026 74.4723 592.39 74.4723C602.503 74.4723 611.493 76.5949 619.359 80.8402C627.225 85.0854 633.344 91.1411 637.714 99.0073C642.209 106.873 644.456 116.051 644.456 126.539ZM611.68 118.111C611.68 112.617 609.807 108.247 606.062 105.001C602.316 101.754 597.634 100.131 592.015 100.131C586.646 100.131 582.089 101.692 578.343 104.813C574.722 107.935 572.474 112.367 571.6 118.111H611.68Z" fill="currentColor"/> <path d="M29.1007 107.55V179.025C29.1007 186.173 30.8592 191.675 34.3762 195.532C37.8932 199.39 43.0554 201.319 49.8625 201.319C56.6697 201.319 61.8885 199.39 65.519 195.532C69.1495 191.675 70.9647 186.173 70.9647 179.025V152.249H100.065V178.855C100.065 189.519 97.7963 198.539 93.2582 205.913C88.7201 213.288 82.5937 218.847 74.8789 222.591C67.2775 226.335 58.7686 228.207 49.352 228.207C39.9354 228.207 31.4832 226.392 23.9953 222.761C16.6208 219.017 10.778 213.458 6.46681 206.084C2.1556 198.596 0 189.519 0 178.855V107.55H29.1007Z" fill="currentColor"/> <path d="M96.2134 75.8271C107.708 75.8271 116.857 79.5805 123.66 87.0872C130.58 94.4766 134.04 104.681 134.04 117.7V179.979H104.131V121.747C104.131 115.179 102.43 110.076 99.0285 106.44C95.627 102.804 91.0526 100.986 85.3053 100.986C79.558 100.986 74.9836 102.804 71.5821 106.44C68.1807 110.076 66.4799 115.179 66.4799 121.747V175.056H36.3945V76.8828H66.4799V89.9022C69.5295 85.5624 73.6347 82.1609 78.7956 79.6978C83.9564 77.1174 89.7624 75.8271 96.2134 75.8271Z" fill="currentColor"/> <circle cx="51.3953" cy="175.915" r="15.0008" fill="currentColor"/> <path d="M49.117 53.037C47.3657 53.037 45.709 52.8003 44.147 52.327C42.585 51.8537 41.1887 51.1673 39.958 50.268C38.7273 49.3213 37.7333 48.1617 36.976 46.789C36.266 45.369 35.911 43.7123 35.911 41.819C35.911 39.405 36.3843 37.4407 37.331 35.926C38.2777 34.364 39.5557 33.1807 41.165 32.376C42.8217 31.5713 44.6913 31.027 46.774 30.743C48.8567 30.4117 51.034 30.246 53.306 30.246H60.619C60.619 28.5893 60.3587 27.1693 59.838 25.986C59.3173 24.7553 58.489 23.785 57.353 23.075C56.2643 22.365 54.8443 22.01 53.093 22.01C51.957 22.01 50.892 22.152 49.898 22.436C48.9513 22.6727 48.123 23.075 47.413 23.643C46.7503 24.1637 46.277 24.85 45.993 25.702H37.118C37.4493 23.7613 38.112 22.1047 39.106 20.732C40.1473 19.312 41.4017 18.1523 42.869 17.253C44.3837 16.3537 46.0403 15.691 47.839 15.265C49.6377 14.7917 51.46 14.555 53.306 14.555C58.7493 14.555 62.7017 16.117 65.163 19.241C67.6717 22.365 68.926 26.7433 68.926 32.376V52.54H61.258L61.045 47.712C59.9563 49.3213 58.6547 50.5047 57.14 51.262C55.6253 52.0193 54.158 52.4927 52.738 52.682C51.318 52.9187 50.111 53.037 49.117 53.037ZM50.821 46.008C52.7143 46.008 54.3947 45.653 55.862 44.943C57.3293 44.233 58.489 43.239 59.341 41.961C60.2403 40.683 60.69 39.2157 60.69 37.559V36.352H53.874C52.738 36.352 51.602 36.3993 50.466 36.494C49.3773 36.5413 48.3833 36.7307 47.484 37.062C46.5847 37.346 45.851 37.7957 45.283 38.411C44.7623 39.0263 44.502 39.902 44.502 41.038C44.502 42.174 44.786 43.097 45.354 43.807C45.9693 44.517 46.7503 45.0613 47.697 45.44C48.691 45.8187 49.7323 46.008 50.821 46.008Z" fill="currentColor"/> <path d="M77.1958 52.54V15.123H85.0768L85.5738 20.022C86.5205 18.602 87.5855 17.5133 88.7688 16.756C89.9995 15.9513 91.3012 15.3833 92.6738 15.052C94.0938 14.7207 95.5138 14.555 96.9338 14.555C97.4545 14.555 97.9278 14.555 98.3538 14.555C98.8272 14.555 99.2058 14.5787 99.4898 14.626V22.862H97.2178C94.7565 22.862 92.6738 23.3353 90.9698 24.282C89.2658 25.2287 87.9878 26.5777 87.1358 28.329C86.2838 30.0803 85.8578 32.234 85.8578 34.79V52.54H77.1958Z" fill="currentColor"/> <path d="M123.063 52.54C120.034 52.54 117.525 52.1377 115.537 51.333C113.596 50.5283 112.129 49.2267 111.135 47.428C110.188 45.6293 109.715 43.2153 109.715 40.186V22.791H103.964V15.123H109.715V4.686H118.377V15.123H127.11V22.791H118.377V39.05C118.377 40.9433 118.708 42.387 119.371 43.381C120.034 44.375 121.525 44.872 123.844 44.872H126.826V52.54H123.063Z" fill="currentColor"/> <path d="M132.873 52.54V15.123H141.535V52.54H132.873ZM137.204 10.792C135.547 10.792 134.222 10.295 133.228 9.301C132.234 8.307 131.737 7.00533 131.737 5.396C131.737 3.834 132.257 2.556 133.299 1.562C134.34 0.520666 135.642 0 137.204 0C138.718 0 140.02 0.496999 141.109 1.491C142.197 2.485 142.742 3.78667 142.742 5.396C142.742 7.00533 142.221 8.307 141.18 9.301C140.138 10.295 138.813 10.792 137.204 10.792Z" fill="currentColor"/> <path d="M166.472 53.037C161.076 53.037 156.935 51.6407 154.047 48.848C151.207 46.0553 149.787 41.7953 149.787 36.068V15.123H158.449V35.5C158.449 37.488 158.71 39.2157 159.23 40.683C159.798 42.1503 160.674 43.2863 161.857 44.091C163.088 44.8483 164.626 45.227 166.472 45.227C168.46 45.227 170.022 44.8247 171.158 44.02C172.342 43.168 173.17 42.0083 173.643 40.541C174.117 39.0737 174.353 37.3933 174.353 35.5V15.123H183.015V36.068C183.015 41.9373 181.548 46.2447 178.613 48.99C175.726 51.688 171.679 53.037 166.472 53.037Z" fill="currentColor"/> <path d="M191.253 52.54V15.123H199.205L199.773 19.383C200.72 18.105 201.738 17.1347 202.826 16.472C203.962 15.762 205.122 15.265 206.305 14.981C207.536 14.697 208.696 14.555 209.784 14.555C212.151 14.555 214.163 15.0283 215.819 15.975C217.523 16.9217 218.849 18.3417 219.795 20.235C220.742 18.9097 221.807 17.8447 222.99 17.04C224.174 16.188 225.428 15.5727 226.753 15.194C228.079 14.768 229.475 14.555 230.942 14.555C233.83 14.555 236.149 15.1703 237.9 16.401C239.652 17.5843 240.93 19.241 241.734 21.371C242.539 23.4537 242.941 25.844 242.941 28.542V52.54H234.279V31.311C234.279 30.3643 234.232 29.3703 234.137 28.329C234.043 27.2877 233.782 26.3173 233.356 25.418C232.978 24.5187 232.41 23.785 231.652 23.217C230.895 22.649 229.83 22.365 228.457 22.365C227.085 22.365 225.949 22.6727 225.049 23.288C224.197 23.856 223.487 24.637 222.919 25.631C222.399 26.5777 222.02 27.6427 221.783 28.826C221.594 29.962 221.499 31.098 221.499 32.234V52.54H212.837V31.24C212.837 30.3407 212.766 29.394 212.624 28.4C212.53 27.3587 212.293 26.3883 211.914 25.489C211.583 24.5423 211.015 23.785 210.21 23.217C209.453 22.649 208.388 22.365 207.015 22.365C205.027 22.365 203.513 22.9093 202.471 23.998C201.477 25.0867 200.791 26.412 200.412 27.974C200.081 29.536 199.915 31.027 199.915 32.447V52.54H191.253Z" fill="currentColor"/> </svg></span><span class="line">One evening, one city, Artium&rsquo;s learners on a real stage.</span></span>
+      </a></li>
+      <li><a class="route" href="originals/" data-avenue-link="originals" data-k="originals" style="--c:var(--originals)" aria-label="Artium Originals. Release. Artium’s own label. Real releases, on every platform.">
+        <span class="label"><em>Release</em><span class="logo logo-originals"><img src="img/brand/originals-mark.png" alt="" width="720" height="212"></span><span class="line">Artium&rsquo;s own label. Real releases, on every platform.</span></span>
+      </a></li>
+    </ul>
+  </nav>
+</main>
+<button class="skip" id="skip" type="button">Skip intro</button>
+
+<noscript><style>
+  .routes{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;gap:8vw}
+  .route{position:static;width:auto;height:auto}.label{position:static;transform:none}.label em,.logo,.label .line{opacity:1;max-height:none;transform:none}
+  .mark,.ctrl{opacity:1}
+</style></noscript>
+<script type="module" src="portal/app.js"></script>
+</body>
+</html>
