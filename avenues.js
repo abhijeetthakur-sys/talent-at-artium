@@ -126,7 +126,7 @@
       }
     };
     var done = function () { cover.remove(); html.classList.remove('taa-arriving'); html.style.background = ''; };
-    var ready = function () {
+    var arriveReady = function () {
       // wait for the logo image (if any) and the fonts, but never long
       var waits = [];
       var im = logo.querySelector('img');
@@ -135,7 +135,7 @@
       var go = function () { setTimeout(lift, 160); };
       if (window.Promise && waits.length) Promise.race([Promise.all(waits), new Promise(function (r) { setTimeout(r, 600); })]).then(go); else go();
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arriveReady); else arriveReady();
     params.delete('via'); // keep the address clean
     var q = params.toString();
     history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
