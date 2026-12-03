@@ -1,6 +1,6 @@
 /* Shared look for the portal's own avenue pages (ATDP, Originals). Each page sets --c and --ink. */
 :root{--velvet:#170C14;--ivory:#F4ECDF;--ivory-2:rgba(244,236,223,.68);--hair:rgba(244,236,223,.16);
-  --ease:cubic-bezier(.2,.75,.15,1);--display:'Archivo',system-ui,-apple-system,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+  --ease:cubic-bezier(.2,.75,.15,1);--display:'Archivo',system-ui,-apple-system,sans-serif;--serif:'Archivo',system-ui,-apple-system,sans-serif}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(ellipse 80% 60% at 85% -10%,color-mix(in srgb,var(--c) 32%,transparent) 0%,transparent 65%),var(--velvet);
   color:var(--ivory);font-family:var(--display);-webkit-font-smoothing:antialiased}
@@ -10,7 +10,7 @@ a{color:inherit}
 .bar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:clamp(18px,3vh,30px) clamp(20px,4vw,56px)}
 .mark{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:14px;text-decoration:none}
 .hero{position:relative;z-index:3;min-height:calc(100vh - 80px);display:grid;align-content:center;padding:0 clamp(20px,4vw,56px) 12vh;max-width:1320px}
-.verb{font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,28px);color:var(--ivory-2)}
+.verb{font-family:var(--serif);font-weight:500;letter-spacing:-.005em;font-size:clamp(17.2px,1.7vw,24.1px);color:var(--ivory-2)}
 .name{margin-top:6px;font-weight:800;font-stretch:125%;text-transform:uppercase;line-height:.88;letter-spacing:-.015em;font-size:clamp(64px,15vw,230px);color:var(--c)}
 .lede{margin-top:clamp(22px,4vh,40px);max-width:52ch;font-size:clamp(16px,1.3vw,19px);line-height:1.6;color:var(--ivory)}
 .lede + .lede{margin-top:14px;color:var(--ivory-2)}

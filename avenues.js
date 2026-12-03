@@ -40,7 +40,7 @@
     { key: 'unmute',    name: 'unMute',           verb: 'Perform',    line: 'One evening, one city, Artium’s learners on a real stage.',  url: 'https://artiumunmute.vercel.app/',    color: '#E00073', ink: '#FFFFFF',
       ground: '#16120F', svg: UNMUTE_SVG, logoSize: 'width:min(84vw,760px)', label: 'artium unMute' },
     { key: 'originals', name: 'Originals',        verb: 'Release',    line: 'Artium’s own label. Real releases, on every platform.',       url: BASE + 'originals/',                   color: '#4C6FFF', ink: '#FFFFFF',
-      ground: '#170C14', logo: BASE + 'img/brand/originals-mark.png', logoSize: 'width:min(80vw,600px)', label: 'Artium Originals' },
+      ground: '#170C14', logo: BASE + 'img/brand/originals-logo-white.png', logoSize: 'width:min(72vw,520px)', label: 'Artium Originals' },
     { key: 'stage',     name: 'The Stage',        verb: 'Read',       line: 'The stories behind every session, show and release.',          url: 'https://artium-stage.vercel.app/',    color: '#9B82F4', ink: '#170C14' }
   ];
   var byKey = {};
@@ -66,7 +66,7 @@
   if (!document.querySelector('link[data-taa-font]')) {
     var lf = document.createElement('link');
     lf.rel = 'stylesheet'; lf.setAttribute('data-taa-font', '');
-    lf.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap';
+    lf.href = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap';
     document.head.appendChild(lf);
   }
 
@@ -222,7 +222,7 @@
     '.row::before{content:"";position:absolute;inset:0;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .55s cubic-bezier(.76,0,.24,1);z-index:-1}' +
     '.row:hover::before,.row:focus-visible::before{transform:scaleX(1)}' +
     '.row:hover,.row:focus-visible{color:var(--ink);outline:none}' +
-    '.verb{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(15px,1.4vw,19px);opacity:.75;padding-left:4px}' +
+    '.verb{font-family:Archivo,system-ui,sans-serif;font-weight:400;font-size:clamp(12.9px,1.2vw,16.3px);opacity:.75;padding-left:4px}' +
     '.name{font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:clamp(24px,4vw,58px);line-height:.95;white-space:nowrap;letter-spacing:-.01em;transition:font-stretch .5s}' +
     '.row:hover .name{font-stretch:112%}' +
     '.line{font-size:clamp(13px,1.05vw,15px);line-height:1.45;opacity:.72;max-width:36ch}' +

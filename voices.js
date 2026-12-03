@@ -39,7 +39,7 @@
       'transition:opacity 1.6s ease,filter 1.8s ease,transform 11s linear}' +
     '.taa-voice.in{opacity:var(--voice-alpha,.62);filter:blur(0);transform:translateY(-16px)}' +
     '.taa-voice.out{opacity:0;filter:blur(6px);transition:opacity 1.4s ease,filter 1.4s ease,transform 11s linear}' +
-    '.taa-voice q{display:block;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(17px,1.55vw,23px);line-height:1.32;quotes:"\\201C" "\\201D"}' +
+    '.taa-voice q{display:block;font-family:Archivo,system-ui,sans-serif;font-weight:400;font-size:clamp(14.6px,1.3vw,19.8px);line-height:1.32;quotes:"\\201C" "\\201D"}' +
     '.taa-voice span{display:block;margin-top:10px;font-family:Archivo,system-ui,sans-serif;font-size:12px;letter-spacing:.01em;opacity:.7}' +
     '.taa-voice span b{font-weight:600}' +
     '@media (prefers-reduced-motion:reduce){.taa-voice,.taa-voice.in,.taa-voice.out{transform:none;filter:none;transition:opacity 1.2s ease}}';

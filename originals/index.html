@@ -2,30 +2,130 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Originals · Talent at Artium</title>
-<meta name="description" content="Artium Originals: Artium's own music label.">
-<meta name="theme-color" content="#170C14">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" data-taa-font>
-<script src="../avenues.js" data-avenue="originals"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Artium Originals · Talent at Artium</title>
+<meta name="description" content="Artium Originals is Artium Academy's own music label. Hear every release, and meet the artists behind them.">
+<meta property="og:title" content="Artium Originals">
+<meta property="og:description" content="Artium Academy's own label. Hear every release and meet the artists behind them.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0E080C">
+<link rel="icon" type="image/svg+xml" href="../img/brand/artium-crest.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" data-taa-font>
+<script src="../avenues.js" data-avenue="originals" data-pill="off" data-arrive-to=".brand img"></script>
 <script src="../voices.js"></script>
-<link rel="stylesheet" href="../avenue.css">
-<style>body{--c:#4C6FFF;--ink:#FFFFFF}</style>
+<script src="releases.js"></script>
+<script src="people.js"></script>
+<link rel="stylesheet" href="originals.css">
 </head>
 <body>
-<div class="voices" id="voices" aria-hidden="true"></div>
-<header class="bar"><a class="mark" href="../" data-avenue-link="talent" data-solid>Talent at Artium</a></header>
-<main class="hero">
-  <p class="verb" data-solid>Release</p>
-  <h1 class="name" data-solid>Originals</h1>
-  <p class="lede" data-solid>Artium&rsquo;s own music label, open to students and teachers. Superstars winners and exceptional ATDP students get priority; teachers release through the Teacher Series. More than fifty Artium Originals are already out.</p>
-  <p class="lede" data-solid>Every release is a real one: professionally recorded, with artwork, and distributed to Spotify, Apple Music and more than forty platforms.</p>
-  <div class="next" data-solid>
-    <a class="btn solid" href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage">Read the stories behind the songs</a>
-    <a class="btn" href="../atdp/" data-avenue-link="atdp" style="--dot:#E8A33D"><i></i>Where it starts: ATDP</a>
+<a class="skiplink" href="#artists">Skip to the artists</a>
+<h1 class="sr">Artium Originals</h1>
+
+<header class="bar">
+  <a class="brand" href="#" aria-label="Artium Originals, back to the top"><img src="../img/brand/originals-logo-white.png" alt="" width="1125" height="493"></a>
+  <nav class="out" aria-label="Site">
+    <button class="find" id="find" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span></button>
+    <a class="taa-entry" href="../" aria-haspopup="dialog" data-taa-open><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span>Talent at Artium</a>
+  </nav>
+</header>
+
+<!-- the stage: the featured release, set big, over a slow wall of every cover -->
+<section class="stage" id="stage" aria-label="Featured release">
+  <div class="washes" id="washes" aria-hidden="true"></div>
+  <div class="cloud" id="cloud" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <svg class="wave" id="wave" aria-hidden="true" preserveAspectRatio="none"><path id="wave-glow"/><path id="wave-line"/></svg>
+  <button class="fcover" id="fcover" type="button"><span class="fc-slot" id="fc-slot"></span><span class="fc-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></button>
+  <div class="feature" id="feature" aria-live="polite"></div>
+</section>
+
+<!-- from the studio: appears only when an artist in people.js has studio photos -->
+<section class="studio-strip" id="studio-strip" aria-labelledby="strip-title" hidden></section>
+
+<section class="artists" id="artists" aria-labelledby="artists-title">
+  <div class="sec-head">
+    <h2 class="kicker" id="artists-title">The artists</h2>
+    <div class="sec-ctl">
+      <a class="text-link" href="#everyone">Everyone on the label</a>
+      <button type="button" class="round" id="ro-prev" aria-label="Scroll the artists back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="round" id="ro-next" aria-label="Scroll the artists forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
   </div>
-  <p class="soon">The full Originals page is being built.</p>
-</main>
-<script>TAA.voices.mount(document.getElementById('voices'), { avenue: 'all', max: 2 });</script>
+  <ul class="roster" id="roster" aria-label="Artists"></ul>
+</section>
+
+<section class="collection" id="collection" aria-labelledby="coll-title">
+  <div class="coll-head">
+    <h2 class="sentence" id="coll-title">
+      <span>Every release, </span><button type="button" data-mode="colour" aria-pressed="true">by colour</button><span>, </span><button type="button" data-mode="people" aria-pressed="false">by the people who made it</button><span>, or </span><button type="button" data-mode="mood" aria-pressed="false">by mood</button><span>.</span>
+    </h2>
+    <p class="status" id="status" aria-live="polite"></p>
+  </div>
+  <div class="field" id="field">
+    <svg class="deco" id="deco" aria-hidden="true"></svg>
+    <div class="labels" id="labels"></div>
+    <div class="tiles" id="tiles" role="list" aria-label="Releases"></div>
+    <div class="tip" id="tip" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 class="kicker" id="about-title">The label</h2>
+  <p class="about-line">Artium&rsquo;s own music label, open to its students and teachers. Every release is professionally recorded, with its own artwork, and out on Spotify, Apple Music, JioSaavn and YouTube.</p>
+  <ul class="onward">
+    <li><a href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage"><em>Read</em> the stories behind the songs</a></li>
+    <li><a href="../atdp/" data-avenue-link="atdp"><em>Train</em> where it starts: ATDP</a></li>
+    <li><a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute"><em>Perform</em> where they sing live: unMute</a></li>
+  </ul>
+</section>
+
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search songs and artists" hidden>
+  <div class="s-sheet">
+    <div class="s-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="sq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="s-results" placeholder="Search songs and artists" autocomplete="off" spellcheck="false">
+      <button type="button" class="s-close" id="s-close">Close</button>
+    </div>
+    <ul class="s-results" id="s-results" role="listbox" aria-label="Results"></ul>
+    <p class="s-hint" id="s-hint"></p>
+  </div>
+</div>
+
+<!-- the rich artist profile: a full page, for artists with a story in people.js -->
+<section class="profile" id="profile" role="dialog" aria-modal="true" aria-labelledby="pf-name" hidden>
+  <div class="pf-bar">
+    <button type="button" class="pf-back" id="pf-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Artium Originals</button>
+  </div>
+  <div class="pf-body" id="pf-body"></div>
+</section>
+
+<aside class="panel" id="panel" aria-hidden="true" tabindex="-1">
+  <button class="close" id="panel-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<section class="dock" id="dock" aria-label="Now playing" hidden>
+  <div class="dock-media" id="dock-media">
+    <div class="ytwrap" id="ytwrap"><div id="ytv"></div></div>
+    <div class="spwrap" id="spwrap" hidden></div>
+  </div>
+  <div class="dock-row">
+    <a class="dock-now" id="dock-now" href="#"><b id="dock-title"></b><span id="dock-by"></span></a>
+    <div class="dock-ctl">
+      <button type="button" id="dock-prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M18 6l-8 6 8 6z"/></svg></button>
+      <button type="button" id="dock-next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12M6 6l8 6-8 6z"/></svg></button>
+      <button type="button" id="dock-min" aria-label="Pause and minimise the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" id="dock-close" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <p class="dock-next" id="dock-upnext"></p>
+  <p class="dock-links" id="dock-links"></p>
+</section>
+
+<noscript><p style="padding:24px">This page needs JavaScript. Every Artium Originals release is also on Spotify, Apple Music, JioSaavn and YouTube.</p></noscript>
+<script src="app.js"></script>
 </body>
 </html>
