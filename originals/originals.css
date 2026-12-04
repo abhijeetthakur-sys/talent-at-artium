@@ -483,3 +483,6 @@ body.has-dock .pf-body{padding-bottom:calc(min(400px,100vw) * .5625 + 220px)}
 }
 body.pf-open .panel{z-index:48}
 .pf-name:focus{outline:none}
+
+.pback{float:left;margin:14px 0 0 14px}
+.pback[hidden]{display:none}

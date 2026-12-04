@@ -23,6 +23,50 @@
    someone has studio photos). Everyone else keeps the simple view.
    Never put dates or years here: the page doesn't show them. */
 window.ORIGINALS_PEOPLE = {
+  // Profiles built from each artist's own story on The Stage (artium-newsletters.vercel.app). `gallery` is an ordered list
+  // of {img, caption}; `words` are first-person quotes from that story. Add studio / BTS photos here as they are shot.
+  'kaushiki-guha-thakurta': {
+    photo: 'img/people/kaushiki-guha-thakurta.jpg',
+    gallery: [
+      { img: 'img/people/kaushiki-guha-thakurta/sessions.jpg',    caption: 'The harmonium and the notebook, inside the Jo Radhe Ka Prem sessions' },
+      { img: 'img/people/kaushiki-guha-thakurta/performance.jpg', caption: 'Kaushiki Guha Thakurta in performance' }
+    ],
+    studio: { song: 'jo-radhe-ka-prem', photos: ['img/people/kaushiki-guha-thakurta/sessions.jpg'] },
+    words: [{ text: 'This song came from a simple thought: that while we worship Rama, Krishna, Radha or Sita through different stories, the love that binds them is the same. I wanted the music to reflect that feeling of oneness.', by: 'Kaushiki Guha Thakurta' }]
+  },
+  'kaustubh-bagchi': {
+    gallery: [
+      { img: 'img/people/kaustubh-bagchi/live.jpg',          caption: 'Kaustubh Bagchi performing live' },
+      { img: 'img/people/kaustubh-bagchi/concert.jpg',       caption: 'Kaustubh Bagchi performing live' },
+      { img: 'img/people/kaustubh-bagchi/with-his-guru.jpg', caption: 'Kaustubh performing alongside his Guru, Pt. Anol Chatterjee' }
+    ],
+    words: [{ text: 'Teaching constantly reminds me to stay accountable to my own learning. Releasing music reminds me what it feels like to be vulnerable: to put your work out into the world.', by: 'Kaustubh Bagchi' }]
+  },
+  'mikhil-george': {
+    gallery: [
+      { img: 'img/people/mikhil-george/portrait.jpg',    caption: 'Mikhil George' },
+      { img: 'img/people/mikhil-george/music-video.jpg', caption: 'From the music video, directed and filmed by Antony Josseph' },
+      { img: 'img/people/mikhil-george/kerala.jpg',      caption: 'Music video shoot on the coast of Kerala' },
+      { img: 'img/people/mikhil-george/beach.jpg',       caption: 'Music video shoot, Jesus You Are The One' }
+    ],
+    words: [{ text: 'I don\u2019t claim this to be mine but from the hands of God who penned it through me.', by: 'Mikhil George' }]
+  },
+  'paramita-roy': {
+    photo: 'img/people/paramita-roy.jpg',
+    gallery: [
+      { img: 'img/people/paramita-roy/chorus.jpg',          caption: 'Recording the chorus, A P Music Studio, Kolkata' },
+      { img: 'img/people/paramita-roy/tracking-vocals.jpg', caption: 'Paramita Roy, tracking vocals' }
+    ],
+    studio: { song: 'hari-hari-naam-japo-re', where: 'A P Music Studio, Kolkata', photos: ['img/people/paramita-roy/chorus.jpg', 'img/people/paramita-roy/tracking-vocals.jpg'] },
+    words: [{ text: 'It doesn\u2019t feel like I\u2019m simply performing a bhajan to an audience; it feels more like I\u2019m speaking to someone directly and sharing a spiritual thought with them.', by: 'Paramita Roy' }]
+  },
+  'vyshnavi-moola': {
+    photo: 'img/people/vyshnavi-moola.jpg',
+    gallery: [
+      { img: 'img/people/vyshnavi-moola/portrait.jpg', caption: 'Vyshnavi Moola' },
+      { img: 'img/people/vyshnavi-moola/studio.jpg',   caption: 'The Artium Studios' }
+    ]
+  },
   // Pilot profile (all from her story on The Stage: artium-newsletters.vercel.app/vinisha-vaanil-megame.html).
   // She is under 16: these photos were already published in that newsletter; get a parent's OK before adding new ones.
   'vinisha-vinoth': {
@@ -53,5 +97,12 @@ window.ORIGINALS_PEOPLE = {
       { img: 'img/people/vinisha-vinoth/portrait.jpg', caption: '' }
     ]
   },
-  'bhavya-tumuluru': { photo: 'img/people/bhavya-tumuluru.jpg' }    // unMute Hyderabad
+  'bhavya-tumuluru': {
+    photo: 'img/people/bhavya-tumuluru.jpg',   // unMute Hyderabad
+    gallery: [
+      { img: 'img/people/bhavya-tumuluru/unmute-hyderabad.jpg', caption: 'Bhavya Tumuluru with Kolipaka Veeraswamy, live at unMute Hyderabad' },
+      { img: 'img/people/bhavya-tumuluru/live.jpg',            caption: 'Bhavya Tumuluru singing Bhavayami Padumente, unMute Hyderabad' }
+    ],
+    words: [{ text: 'Finishing this challenging classical piece at the end of my performance gave me a sense of satisfaction and made me feel like a complete musician.', by: 'Bhavya Tumuluru' }]
+  }    // unMute Hyderabad
 };

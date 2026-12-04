@@ -265,7 +265,7 @@
     var pic = picture(p), u = unmuteOf.get(p.name);
     var story = p.led.filter(function (s) { return s.story; })[0];
     var links = [];
-    if (u) links.push('<a href="' + UNMUTE + encodeURIComponent(u.slug) + '" target="_blank" rel="noopener">Live at unMute ' + esc(u.city) + '</a>');
+    if (u) links.push('<a href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep>Live at unMute ' + esc(u.city) + '</a>');
     if (rich(p)) links.unshift('<a href="#p/' + p.slug + '">The full story</a>');
     else if (story) links.push('<a href="' + esc(story.story) + '" target="_blank" rel="noopener">Read the story</a>');
     return '<li class="artist">' +
@@ -290,10 +290,10 @@
      ===================================================================== */
   var profEl = $('#profile'), pfBody = $('#pf-body'), profSlug = null, profFocus = null;
   function richData(p) { return PHOTOS[p.slug] || {}; }
-  function rich(p) { var d = richData(p); return !!((d.journey && d.journey.length) || (d.studio && ((d.studio.photos || []).length || (d.studio.videos || []).length)) || (d.words && d.words.length) || (d.extra && d.extra.length)); }
+  function rich(p) { var d = richData(p); return !!((d.gallery && d.gallery.length) || (d.journey && d.journey.length) || (d.studio && ((d.studio.photos || []).length || (d.studio.videos || []).length)) || (d.words && d.words.length) || (d.extra && d.extra.length)); }
   var site = function (path) { return '../' + path; };
   function avenueChip(p, avenue) {
-    if (avenue === 'unmute') { var u = unmuteOf.get(p.name); return u ? '<a class="chip" style="--dot:#E00073" href="' + UNMUTE + encodeURIComponent(u.slug) + '" target="_blank" rel="noopener"><i></i>Live at unMute ' + esc(u.city) + '</a>' : '<span class="chip" style="--dot:#E00073"><i></i>unMute</span>'; }
+    if (avenue === 'unmute') { var u = unmuteOf.get(p.name); return u ? '<a class="chip" style="--dot:#E00073" href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep><i></i>Live at unMute ' + esc(u.city) + '</a>' : '<span class="chip" style="--dot:#E00073"><i></i>unMute</span>'; }
     if (avenue === 'originals') return '<button type="button" class="chip" style="--dot:#4C6FFF" data-scroll="pf-studio"><i></i>Artium Originals</button>';
     if (avenue === 'atdp') return '<a class="chip" style="--dot:#E8A33D" href="../atdp/" data-avenue-link="atdp"><i></i>ATDP</a>';
     return '';
@@ -323,6 +323,7 @@
     // the gallery: every photo whole, caption underneath (journey, studio and extra photos in one list, no repeats)
     var items = [], seen = {};
     function addPic(img, caption) { if (!img || seen[img] || img === d.hero) return; seen[img] = 1; items.push({ img: img, caption: caption || '' }); }
+    (d.gallery || []).forEach(function (j) { addPic(j.img, j.caption); });
     (d.journey || []).forEach(function (j) { addPic(j.img, j.caption); });
     var sPhotos = st ? (st.photos || []) : [], sVideos = st ? (st.videos || []).map(videoEmbed).filter(Boolean) : [];
     sPhotos.forEach(function (src) { addPic(src, studioSong ? 'Recording ' + studioSong.title + (st.where ? ' at ' + st.where : '') : ''); });
@@ -406,8 +407,10 @@
   /* from the studio, on the landing: only when an artist has studio photos */
   (function () {
     var strip = $('#studio-strip');
-    var who = LEADS.filter(function (p) { var st = richData(p).studio; return st && (st.photos || []).length && byId.get(st.song); });
+    // artists with at least two studio photos; a different three each visit, so everyone gets a turn
+    var who = LEADS.filter(function (p) { var st = richData(p).studio; return st && (st.photos || []).length >= 2 && byId.get(st.song); });
     if (!who.length) return;
+    for (var i = who.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = who[i]; who[i] = who[j]; who[j] = t; }
     strip.innerHTML = '<h2 class="kicker" id="strip-title">From the studio</h2><div class="ss-list">' + who.slice(0, 3).map(function (p) {
       var st = richData(p).studio, s2 = byId.get(st.song);
       return '<a class="ss-item" href="#p/' + p.slug + '"><span class="ss-photos">' + st.photos.slice(0, 2).map(function (src) { return '<img alt="" loading="lazy" src="' + site(src) + '">'; }).join('') + '</span>' +
@@ -728,7 +731,7 @@
     return '<a class="mini" href="#' + s.id + '"><span class="c" style="--ph:' + ph(s) + '"><img alt="" loading="lazy" src="' + thumb(s) + '"></span><b>' + esc(s.title) + '</b><small>' + esc(note || credit(s)) + '</small></a>';
   }
   function stitchFor(u) {
-    return '<p class="p-stitch">' + esc(u.name) + ' has also sung live at <b>unMute ' + esc(u.city) + '</b>. <a href="' + UNMUTE + encodeURIComponent(u.slug) + '" target="_blank" rel="noopener">See ' + esc(u.name.split(' ')[0]) + ' on unMute</a></p>';
+    return '<p class="p-stitch">' + esc(u.name) + ' has also sung live at <b>unMute ' + esc(u.city) + '</b>. <a href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep>See ' + esc(u.name.split(' ')[0]) + ' on unMute</a></p>';
   }
   function songView(s) {
     var facts = [['Released', fmtDate(s.date)], ['Language', s.language], ['Genre', s.genre]].filter(function (f) { return f[1]; });
@@ -805,8 +808,17 @@
   $('.brand').addEventListener('click', function (e) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); route(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
   /* deep links: #<song-id> opens a song, #p/<person> a person, #everyone the full list */
+  /* back arrow inside the side panel: from a song or person you opened from another panel, one step back */
+  var trail = [], curPanel = '', goingBack = false, pback = $('#panel-back');
+  function trackPanel(h, isPanel) {
+    if (!isPanel) { trail = []; curPanel = ''; goingBack = false; } else { if (!goingBack && curPanel && curPanel !== h) trail.push(curPanel); goingBack = false; curPanel = h; }
+    if (pback) pback.hidden = !trail.length;
+  }
+  if (pback) pback.addEventListener('click', function () { if (trail.length) { goingBack = true; location.hash = trail.pop(); } });
   function route() {
     var h = decodeURIComponent(location.hash.slice(1));
+    var isPanel = h === 'everyone' || (h.indexOf('p/') === 0 ? !!bySlug.get(h.slice(2)) && !rich(bySlug.get(h.slice(2))) : !!byId.get(h));
+    trackPanel(h, isPanel);
     if (!h || h === 'artists' || h === 'collection') { closePanel(); closeProfile(); return; }
     if (h === 'everyone') { closeProfile(); focusPerson = null; applyFocus(); openPanel(everyoneView()); return; }
     if (h.indexOf('p/') === 0) {

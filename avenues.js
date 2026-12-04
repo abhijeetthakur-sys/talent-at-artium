@@ -16,7 +16,8 @@
                      avenue, the logo on the cover moves onto it and the cover dissolves, so the
                      hand-off is one continuous logo. Without it, the cover lifts away.
 
-   Any link on the page with data-avenue-link="<key>" gets the transition too.
+   Any link on the page with data-avenue-link="<key>" gets the transition too. Add data-avenue-deep to land on the
+   link's own address (an artist, a song) instead of the avenue's front page.
    window.TAA = { avenues, byKey, current, go(key, event), open(), close() }
    Names, colours, logos and links live only here: change an avenue once, every site follows.
 
@@ -143,10 +144,13 @@
 
   /* ---- leaving: the destination's colour sweeps out, its ground follows, its logo settles ---- */
   var leaving = false, flood = null;
-  function go(key, fromEvent) {
+  function go(key, fromEvent, deep) {
     var a = byKey[key];
     if (!a || leaving) return;
     var dest = a.url + (a.url.indexOf('?') < 0 ? '?' : '&') + 'via=' + encodeURIComponent(current);
+    if (deep) {   // a link into the middle of an avenue (an artist or a song): same hand-off, different landing
+      try { var du = new URL(deep, location.href); du.searchParams.set('via', current); dest = du.toString(); } catch (err) {}
+    }
     if (key === current) { close(); return; }
     if (reduce) { location.href = dest; return; }
     leaving = true;
@@ -290,7 +294,7 @@
       var a = e.target.closest && e.target.closest('[data-avenue-link]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
       e.preventDefault();
-      go(a.getAttribute('data-avenue-link'), e);
+      go(a.getAttribute('data-avenue-link'), e, a.hasAttribute('data-avenue-deep') ? a.href : null);
     });
   }
 
