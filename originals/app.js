@@ -338,11 +338,14 @@
     if (d.words && d.words.length) {
       h += '<section class="pf-sec" aria-label="Words"><div class="words">' + d.words.map(function (w) { return '<figure><blockquote>' + esc(w.text) + '</blockquote>' + (w.by ? '<cite>' + esc(w.by) + '</cite>' : '') + '</figure>'; }).join('') + '</div></section>';
     }
-    // the release(s)
+    // the release(s), with their unMute performance as a matching video tile beside it
     if (p.led.length) {
+      var live = u && (u.vids || [])[0];
       h += '<section class="pf-sec" aria-labelledby="pf-r"><h3 class="pf-h" id="pf-r">' + (p.led.length > 1 ? 'Releases' : 'The release') + '</h3><div class="pf-releases">' + p.led.map(function (x) {
         return '<div class="rel"><a class="cov" href="#' + x.id + '" style="--ph:' + ph(x) + '"><img alt="" loading="lazy" src="' + thumb(x) + '"></a><div><b><a href="#' + x.id + '">' + esc(x.title) + '</a></b>' + playButton(x) + '<p class="plats">' + platLinks(x) + '</p></div></div>';
-      }).join('') + '</div></section>';
+      }).join('') +
+      (live ? '<a class="vtile" href="https://www.youtube.com/watch?v=' + esc(live.id) + '" target="_blank" rel="noopener" aria-label="Watch ' + esc(live.song || 'the performance') + ' live at unMute ' + esc(u.city) + ' on YouTube"><span class="vth"><img src="https://i.ytimg.com/vi/' + esc(live.id) + '/maxresdefault.jpg" alt="" loading="lazy"><i class="vplay"></i></span><span class="vk"><b></b>Live at unMute ' + esc(u.city) + '</span>' + (live.song ? '<span class="vt">' + esc(live.song) + '</span>' : '') + '</a>' : '') +
+      '</div></section>';
     }
     var others = p.songs.filter(function (x) { return p.led.indexOf(x) < 0; });
     if (others.length) h += '<section class="pf-sec"><h3 class="pf-h">Also worked on</h3><div class="minis" style="margin-top:22px;max-width:900px">' + others.map(function (x) { return mini(x); }).join('') + '</div></section>';
@@ -404,20 +407,6 @@
   $('#pf-back').addEventListener('click', function () { history.pushState(null, '', location.pathname + location.search); route(); });
   profEl.addEventListener('click', function (e) { var b = e.target.closest('[data-scroll]'); if (b) { var t = document.getElementById(b.dataset.scroll); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } });
 
-  /* from the studio, on the landing: only when an artist has studio photos */
-  (function () {
-    var strip = $('#studio-strip');
-    // artists with at least two studio photos; a different three each visit, so everyone gets a turn
-    var who = LEADS.filter(function (p) { var st = richData(p).studio; return st && (st.photos || []).length >= 2 && byId.get(st.song); });
-    if (!who.length) return;
-    for (var i = who.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = who[i]; who[i] = who[j]; who[j] = t; }
-    strip.innerHTML = '<h2 class="kicker" id="strip-title">From the studio</h2><div class="ss-list">' + who.slice(0, 3).map(function (p) {
-      var st = richData(p).studio, s2 = byId.get(st.song);
-      return '<a class="ss-item" href="#p/' + p.slug + '"><span class="ss-photos">' + st.photos.slice(0, 2).map(function (src) { return '<img alt="" loading="lazy" src="' + site(src) + '">'; }).join('') + '</span>' +
-        '<span class="ss-text"><h3>' + esc(p.name) + '</h3><p>Recording ' + esc(s2.title) + (st.where ? ' at ' + esc(st.where) : '') + '.</p><span class="more">See the story</span></span></a>';
-    }).join('') + '</div>';
-    strip.hidden = false;
-  })();
 
   /* =====================================================================
      THE COLLECTION: every release, by colour, by the people, or by mood.

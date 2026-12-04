@@ -486,3 +486,14 @@ body.pf-open .panel{z-index:48}
 
 .pback{float:left;margin:14px 0 0 14px}
 .pback[hidden]{display:none}
+
+.pf-releases .vtile{display:grid;gap:8px;align-content:start;text-decoration:none;color:inherit;max-width:320px}
+.pf-releases .vth{position:relative;display:block;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#1a1118}
+.pf-releases .vth img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease,cubic-bezier(.2,.75,.15,1))}
+.pf-releases .vtile:hover .vth img,.pf-releases .vtile:focus-visible .vth img{transform:scale(1.05)}
+.pf-releases .vplay{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(244,236,223,.94);box-shadow:0 10px 26px -8px rgba(0,0,0,.6);transition:transform .35s}
+.pf-releases .vplay::after{content:"";position:absolute;left:19px;top:15px;border-left:13px solid #170C14;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.pf-releases .vtile:hover .vplay{transform:scale(1.1)}
+.pf-releases .vk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ivory-2)}
+.pf-releases .vk b{width:8px;height:8px;border-radius:50%;background:#E00073;flex:none}
+.pf-releases .vt{font-size:16px;font-weight:600;line-height:1.25;color:var(--ivory)}
