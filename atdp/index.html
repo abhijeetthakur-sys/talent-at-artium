@@ -2,30 +2,162 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ATDP · Talent at Artium</title>
-<meta name="description" content="ATDP: Artium's invitation-only talent development programme.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ATDP · Artium Talent Development Programme</title>
+<meta name="description" content="ATDP is Artium Academy's invitation-only programme for its most exceptional young musicians: live mentoring, a real stage and, for some, an original release.">
+<meta property="og:title" content="ATDP: the next generation is already here">
+<meta property="og:description" content="Artium Academy's invitation-only programme for its most promising young musicians. Meet them, in their own words.">
+<meta property="og:image" content="media/hero.jpg">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#170C14">
+<link rel="icon" type="image/svg+xml" href="../img/brand/artium-crest.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" data-taa-font>
-<script src="../avenues.js" data-avenue="atdp"></script>
-<script src="../voices.js"></script>
-<link rel="stylesheet" href="../avenue.css">
-<style>body{--c:#E8A33D;--ink:#170C14}</style>
+<script src="../avenues.js" data-avenue="atdp" data-pill="off" data-arrive-to=".bar .logo"></script>
+<script src="students.js"></script>
+<script src="../originals/releases.js"></script>
+<link rel="stylesheet" href="atdp.css">
 </head>
 <body>
-<div class="voices" id="voices" aria-hidden="true"></div>
-<header class="bar"><a class="mark" href="../" data-avenue-link="talent" data-solid>Talent at Artium</a></header>
-<main class="hero">
-  <p class="verb" data-solid>Train</p>
-  <h1 class="name" data-solid>ATDP</h1>
-  <p class="lede" data-solid>An invitation-only talent development programme for Artium&rsquo;s most exceptional students, identified through expert tagging or a showcase performance. It is not open to all. It is earned.</p>
-  <p class="lede" data-solid>Twelve structured grooming sessions across four tracks: Song Performance Labs with Jaydeep Bagwadkar, the Carnatic Grooming Series with Sidhi Krishnamoorthy, Social Media for Musicians with Shrey Jadav, and the Nuances of Western Vocals with Rachel Dohling.</p>
-  <div class="next" data-solid>
-    <a class="btn solid" href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage">Read the Inner Room Sessions</a>
-    <a class="btn" href="https://artiumunmute.vercel.app/" data-avenue-link="unmute" style="--dot:#E00073"><i></i>Where they perform: unMute</a>
+<a class="skiplink" href="#main">Skip to the page</a>
+
+<header class="bar">
+  <a href="#" aria-label="Artium Talent Development Programme, back to the top"><img class="logo" src="../img/brand/atdp-mark.png" alt="" width="520" height="332"></a>
+  <nav aria-label="Site">
+    <a class="quiet" href="#about">The programme</a>
+    <a class="quiet" href="#words">Their words</a>
+    <a class="taa-entry" href="../" aria-haspopup="dialog" data-taa-open><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span>Talent at Artium</a>
+  </nav>
+</header>
+
+<!-- hero: the students singing, silent, behind one line -->
+<section class="hero" aria-labelledby="hero-h">
+  <video class="hero-video" id="hero-video" muted loop playsinline preload="metadata" poster="media/hero.jpg" aria-hidden="true"></video>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <h1 id="hero-h"><span>The next</span> <span>generation</span> <span>is already here.</span></h1>
+    <p class="hero-sub">ATDP is Artium Academy&rsquo;s invitation-only programme for its most promising young musicians.</p>
+    <div class="hero-cta">
+      <a class="btn solid" href="#film" id="hero-film"><span class="tri" aria-hidden="true"></span>Watch the film</a>
+      <a class="btn ghost" href="#about">What is ATDP?</a>
+    </div>
   </div>
-  <p class="soon">The full ATDP page is being built.</p>
+  <button type="button" class="hero-toggle" id="hero-toggle" aria-pressed="false">Pause video</button>
+</section>
+
+<main id="main">
+  <!-- everyone who agreed to be named, moving past in two rows -->
+  <section class="faces" aria-labelledby="faces-h">
+    <h2 id="faces-h" class="sr">The students</h2>
+    <div class="rail" data-dir="1"><ul class="track"></ul></div>
+    <div class="rail" data-dir="-1"><ul class="track"></ul></div>
+  </section>
+
+  <!-- what the programme is -->
+  <section class="about" id="about" aria-labelledby="about-h">
+    <div class="about-copy">
+      <p class="tag">By invitation only</p>
+      <h2 id="about-h">Picked from the classroom. Trained for the stage.</h2>
+      <p class="lede">ATDP, the Artium Talent Development Programme, is where Artium Academy trains its most exceptional students to perform like professionals. A place can&rsquo;t be applied for or bought. It is offered on merit.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Who it&rsquo;s for</dt><dd>Any Artium student whose talent stands out, whatever their level.</dd></div>
+      <div><dt>How they get in</dt><dd>A teacher puts their name forward, or Artium&rsquo;s talent team spots them at a student showcase.</dd></div>
+      <div><dt>What it costs</dt><dd>Nothing. Artium funds the programme in full.</dd></div>
+    </dl>
+  </section>
+
+  <!-- the one question, answered by them, on a saffron ground -->
+  <section class="ask" aria-labelledby="ask-h">
+    <div class="ask-inner">
+      <div class="ask-head">
+        <p class="ask-lead">We asked every student one question.</p>
+        <h2 id="ask-h">What does music mean to you?</h2>
+      </div>
+      <figure class="answer" id="answer" aria-live="polite">
+        <div class="answer-photo" id="answer-photo"></div>
+        <div class="answer-body">
+          <blockquote><p id="answer-text"></p></blockquote>
+          <figcaption id="answer-who"></figcaption>
+          <div class="answer-controls">
+            <button type="button" id="answer-next">Next answer</button>
+            <button type="button" id="answer-pause" aria-pressed="false">Pause</button>
+            <span class="answer-count" id="answer-count" aria-hidden="true"></span>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- the path: spotted, mentored, on stage, released -->
+  <section class="path" id="path" aria-labelledby="path-h">
+    <h2 id="path-h">From a class to a stage to a release.</h2>
+    <ol class="steps">
+      <li class="step">
+        <figure class="tile"><img src="../img/portal/atdp-session-sidhi.jpg" alt="" width="960" height="414" loading="lazy"></figure>
+        <h3>Spotted</h3>
+        <p>It begins in an ordinary lesson, with a teacher who hears something and says so.</p>
+      </li>
+      <li class="step">
+        <ul class="tile mentors">
+          <li><img src="../img/portal/atdp-rachel.jpg" alt="" width="640" height="960" loading="lazy"><span class="cap"><b>Rachel Dohling</b><span>The Nuances of Western Vocals</span></span></li>
+          <li><img src="../img/portal/atdp-jaydeep.jpg" alt="" width="960" height="960" loading="lazy"><span class="cap"><b>Jaydeep Bagwadkar</b><span>Song Performance Lab</span></span></li>
+          <li><img src="../img/portal/atdp-sidhi.jpg" alt="" width="828" height="960" loading="lazy"><span class="cap"><b>Siddhi Krishnamoorthy</b><span>The Carnatic Grooming Series</span></span></li>
+        </ul>
+        <h3>Mentored</h3>
+        <p>Twelve live sessions with a senior Artium mentor: song choice, breath, mic technique, and holding a note while your nerves are going.</p>
+      </li>
+      <li class="step">
+        <div class="tile stage" id="stage" aria-label="Performers at unMute" role="group"></div>
+        <h3>On stage</h3>
+        <p>When they&rsquo;re ready, students sing for a live audience at <a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute">unMute</a>, Artium&rsquo;s concert series, in a new city every two months.</p>
+        <blockquote class="pull"><q>I just tried to own it, and stay in full josh.</q><cite>Anvitha Gantasala, on singing at unMute Hyderabad</cite></blockquote>
+      </li>
+      <li class="step">
+        <div class="tile releases" id="releases"></div>
+        <h3>Released</h3>
+        <p id="released-line">The most exceptional record an original song with <a href="../originals/" data-avenue-link="originals">Artium Originals</a>, the academy&rsquo;s own label.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="film-sec" id="film" aria-labelledby="film-h">
+    <h2 id="film-h">One minute with the programme.</h2>
+    <div class="film" id="film-box">
+      <button type="button" class="film-play" id="film-play" aria-label="Play the ATDP film">
+        <img id="film-poster" alt="" loading="lazy">
+        <span class="film-label"><span class="tri" aria-hidden="true"></span>Play the film</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- their words: one tab per question, answers floating past in rails; each student appears in one tab only -->
+  <section class="words" id="words" aria-labelledby="words-h">
+    <div class="words-head">
+      <h2 id="words-h">In their words.</h2>
+      <div class="qtabs" role="tablist" aria-label="Questions">
+        <button type="button" role="tab" data-field="fellInLove" aria-selected="true">When did you fall in love with music?</button>
+        <button type="button" role="tab" data-field="picked" aria-selected="false">How did it feel to be picked?</button>
+        <button type="button" role="tab" data-field="feel" aria-selected="false">What do you want people to feel when they hear you?</button>
+      </div>
+    </div>
+    <div class="cloud" id="cloud" role="tabpanel"></div>
+  </section>
+
+  <section class="next" aria-labelledby="next-h">
+    <h2 id="next-h">Every student here started with one class.</h2>
+    <p class="next-sub">ATDP places are never applied for. They&rsquo;re earned in lessons, week after week, in front of a teacher who&rsquo;s paying attention. Your first class is free.</p>
+    <div class="next-row"><a class="btn solid big" id="book" href="https://artiumacademy.com/">Book a free class</a></div>
+  </section>
 </main>
-<script>TAA.voices.mount(document.getElementById('voices'), { avenue: 'all', max: 2 });</script>
+
+<footer class="foot">
+  <img src="../img/brand/artium-crest.svg" alt="" width="28" height="28">
+  <p>Artium Academy</p>
+  <p class="foot-links"><a href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage" data-avenue-deep>Inner Room Sessions</a> <a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute">unMute</a> <a href="../originals/" data-avenue-link="originals">Artium Originals</a></p>
+</footer>
+
+<script src="app.js"></script>
 </body>
 </html>

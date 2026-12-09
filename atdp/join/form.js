@@ -520,7 +520,7 @@
         swap('<section class="welcome thanks"><img class="logo" src="atdp-logo.png" alt="Artium Talent Programme" width="900" height="670">' +
           '<h1>Thank you' + (first ? ', ' + esc(first) : '') + '.</h1>' +
           '<p class="big">Your profile is with the ATDP team. Your mentors will read it before your first session.</p>' +
-          '<p>If you gave an email, a copy of your answers is on its way. To change anything later, message the ATDP team on WhatsApp.</p></section>');
+          '<p>To change anything later, message the ATDP team on WhatsApp.</p></section>');
       })
       .catch(function (e) {
         $('#sending').hidden = true; btn.disabled = false;

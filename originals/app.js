@@ -32,7 +32,7 @@
   var PEOPLE = new Map();
   function person(n) {
     var p = PEOPLE.get(n);
-    if (!p) { p = { name: n, slug: slug(n), songs: [], led: [], sang: [], composed: [], wrote: [] }; PEOPLE.set(n, p); }
+    if (!p) { p = { name: n, slug: slug(n), songs: [], led: [], sang: [], composed: [], wrote: [], credited: [] }; PEOPLE.set(n, p); }
     return p;
   }
   SONGS.forEach(function (s) {
@@ -41,6 +41,8 @@
       s[r[0]].forEach(function (n) { var p = person(n); p[r[1]].push(s); if (p.songs.indexOf(s) < 0) p.songs.push(s); });
     });
     if (s.lead) { var lp = person(s.lead); if (lp.songs.indexOf(s) < 0) lp.songs.push(s); }
+    // everyone else on the release: producers, engineers, players, artwork, video (from the release form)
+    (s.credits || []).forEach(function (c) { if (!c.person) return; c.names.forEach(function (n) { var p = person(n); p.credited.push({ s: s, role: c.role }); if (p.songs.indexOf(s) < 0) p.songs.push(s); }); });
   });
   var bySlug = new Map();
   PEOPLE.forEach(function (p) { bySlug.set(p.slug, p); p.photo = PHOTOS[p.slug] && PHOTOS[p.slug].photo ? '../' + PHOTOS[p.slug].photo : ''; });
@@ -50,8 +52,8 @@
   var LEADS = []; PEOPLE.forEach(function (p) { if (p.led.length) LEADS.push(p); });
   // the roster: faces first, then those with the most releases, then the newest
   LEADS.sort(function (a, b) { return (!!b.photo - !!a.photo) || (b.led.length - a.led.length) || b.led[0].date.localeCompare(a.led[0].date); });
-  var HUBS = []; PEOPLE.forEach(function (p) { if (p.songs.length >= 2) HUBS.push(p); });
-  HUBS.sort(function (a, b) { return b.songs.length - a.songs.length || a.name.localeCompare(b.name); });
+  var HUBS = []; PEOPLE.forEach(function (p) { var core = new Set(p.led.concat(p.sang, p.composed, p.wrote)); p._core = core.size; if (core.size >= 2) HUBS.push(p); });
+  HUBS.sort(function (a, b) { return b._core - a._core || a.name.localeCompare(b.name); });
   /* a person's role in plain words, never a count: "Singer", "Composer of Vaanil Megame" */
   function roleLine(p) {
     var w = [];
@@ -64,6 +66,7 @@
     if (p.composed.length) parts.push('Composer of ' + titles(p.composed));
     if (p.wrote.length) parts.push((parts.length ? 'lyricist of ' : 'Lyricist of ') + titles(p.wrote));
     if (!parts.length && p.sang.length) parts.push('Singer on ' + titles(p.sang));
+    if (!parts.length && p.credited.length) { var r0 = p.credited[0].role; parts.push(r0 + ' on ' + titles(p.credited.filter(function (c) { return c.role === r0; }).map(function (c) { return c.s; }))); }
     return parts.join('; ');
   }
   function picture(p) {
@@ -723,7 +726,7 @@
     return '<p class="p-stitch">' + esc(u.name) + ' has also sung live at <b>unMute ' + esc(u.city) + '</b>. <a href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep>See ' + esc(u.name.split(' ')[0]) + ' on unMute</a></p>';
   }
   function songView(s) {
-    var facts = [['Released', fmtDate(s.date)], ['Language', s.language], ['Genre', s.genre]].filter(function (f) { return f[1]; });
+    var facts = [['Released', fmtDate(s.date)], ['Language', s.language], ['Genre', s.subgenre || s.genre]].filter(function (f) { return f[1]; });
     var credits = [['Artist', s.lead ? [s.lead] : null], ['Vocals', s.many ? null : s.singers.filter(function (n) { return n !== s.lead; })], ['Music', s.music], ['Lyrics', s.lyrics]].filter(function (c) { return c[1] && c[1].length; });
     var groups = [];
     if (s.lead) { var lp = PEOPLE.get(s.lead), mine = lp.led.filter(function (x) { return x !== s; }); if (mine.length) groups.push({ head: 'More from ' + pLink(s.lead), items: mine, note: null }); }
@@ -744,8 +747,9 @@
       '<dl class="p-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       '<div class="p-play">' + playButton(s) + '</div>' +
       '<p class="plats p-links">' + platLinks(s) + '</p>' +
-      (s.line ? '<p class="p-line">' + esc(s.line) + (s.story ? '<br><a href="' + esc(s.story) + '" target="_blank" rel="noopener">Read the story</a>' : '') + '</p>' : '') +
-      (credits.length ? '<dl class="p-credits">' + credits.map(function (c) { return '<div><dt>' + c[0] + '</dt><dd>' + list(c[1].map(pLink)) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (s.line || s.about ? '<p class="p-line">' + esc(s.line || s.about) + (s.story ? '<br><a href="' + esc(s.story) + '" target="_blank" rel="noopener">Read the story</a>' : '') + '</p>' : '') +
+      (credits.length || (s.credits || []).length ? '<dl class="p-credits">' + credits.map(function (c) { return '<div><dt>' + c[0] + '</dt><dd>' + list(c[1].map(pLink)) + '</dd></div>'; }).join('') +
+        (s.credits || []).map(function (c) { return '<div><dt>' + esc(c.role) + '</dt><dd>' + (c.person ? list(c.names.map(pLink)) : esc(c.names.join(', '))) + '</dd></div>'; }).join('') + '</dl>' : '') +
       (s.unmute || []).map(stitchFor).join('') + moreHtml;
   }
   function personView(p) {
