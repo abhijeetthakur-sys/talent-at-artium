@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" data-taa-font>
 <script src="../avenues.js" data-avenue="atdp" data-pill="off" data-arrive-to=".bar .logo"></script>
 <script src="students.js"></script>
+<script src="programme.js"></script>
 <script src="../originals/releases.js"></script>
 <link rel="stylesheet" href="atdp.css">
 </head>
@@ -26,6 +27,8 @@
   <a href="#" aria-label="Artium Talent Development Programme, back to the top"><img class="logo" src="../img/brand/atdp-mark.png" alt="" width="520" height="332"></a>
   <nav aria-label="Site">
     <a class="quiet" href="#about">The programme</a>
+    <a class="quiet" href="#room">The sessions</a>
+    <a class="quiet" href="#watch">On stage</a>
     <a class="quiet" href="#words">Their words</a>
     <a class="taa-entry" href="../" aria-haspopup="dialog" data-taa-open><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span>Talent at Artium</a>
   </nav>
@@ -100,13 +103,9 @@
         <p>It begins in an ordinary lesson, with a teacher who hears something and says so.</p>
       </li>
       <li class="step">
-        <ul class="tile mentors">
-          <li><img src="../img/portal/atdp-rachel.jpg" alt="" width="640" height="960" loading="lazy"><span class="cap"><b>Rachel Dohling</b><span>The Nuances of Western Vocals</span></span></li>
-          <li><img src="../img/portal/atdp-jaydeep.jpg" alt="" width="960" height="960" loading="lazy"><span class="cap"><b>Jaydeep Bagwadkar</b><span>Song Performance Lab</span></span></li>
-          <li><img src="../img/portal/atdp-sidhi.jpg" alt="" width="828" height="960" loading="lazy"><span class="cap"><b>Siddhi Krishnamoorthy</b><span>The Carnatic Grooming Series</span></span></li>
-        </ul>
+        <ul class="tile mentors" id="mentor-tiles"></ul>
         <h3>Mentored</h3>
-        <p>Twelve live sessions with a senior Artium mentor: song choice, breath, mic technique, and holding a note while your nerves are going.</p>
+        <p>Twelve live sessions with a senior Artium mentor: song choice, breath, mic technique, and holding a note while your nerves are going. Tap a mentor to meet them.</p>
       </li>
       <li class="step">
         <div class="tile stage" id="stage" aria-label="Performers at unMute" role="group"></div>
@@ -122,6 +121,25 @@
     </ol>
   </section>
 
+  <!-- what we teach: every lane's sessions, taught so far and still to come -->
+  <section class="room" id="room" aria-labelledby="room-h">
+    <div class="room-head">
+      <h2 id="room-h">What happens in the room.</h2>
+      <p class="room-sub">Every lane is a run of live sessions with its mentor. Bright topics have been taught; the faint ones are still to come. Point at any of them to see what it covers.</p>
+    </div>
+    <div class="lanes" id="lanes"></div>
+  </section>
+
+  <!-- their unMute performances, from the unMute site's own data -->
+  <section class="watch" id="watch" aria-labelledby="watch-h" hidden>
+    <div class="watch-head">
+      <h2 id="watch-h">Watch them on stage.</h2>
+      <p class="watch-sub" id="watch-sub">Full performances from <a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute">unMute</a>, by students in this year&rsquo;s programme.</p>
+    </div>
+    <div class="shows" id="shows"></div>
+    <p class="coming" id="coming" hidden></p>
+  </section>
+
   <section class="film-sec" id="film" aria-labelledby="film-h">
     <h2 id="film-h">One minute with the programme.</h2>
     <div class="film" id="film-box">
@@ -132,17 +150,13 @@
     </div>
   </section>
 
-  <!-- their words: one tab per question, answers floating past in rails; each student appears in one tab only -->
+  <!-- their words: everyone quoted once, floating past in two rails; nobody appears twice on screen -->
   <section class="words" id="words" aria-labelledby="words-h">
     <div class="words-head">
       <h2 id="words-h">In their words.</h2>
-      <div class="qtabs" role="tablist" aria-label="Questions">
-        <button type="button" role="tab" data-field="fellInLove" aria-selected="true">When did you fall in love with music?</button>
-        <button type="button" role="tab" data-field="picked" aria-selected="false">How did it feel to be picked?</button>
-        <button type="button" role="tab" data-field="feel" aria-selected="false">What do you want people to feel when they hear you?</button>
-      </div>
+      <p class="words-sub">Three questions, answered by the students themselves. Hold the pointer over a row to stop it.</p>
     </div>
-    <div class="cloud" id="cloud" role="tabpanel"></div>
+    <div class="cloud" id="cloud"></div>
   </section>
 
   <section class="next" aria-labelledby="next-h">
@@ -158,6 +172,12 @@
   <p class="foot-links"><a href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage" data-avenue-deep>Inner Room Sessions</a> <a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute">unMute</a> <a href="../originals/" data-avenue-link="originals">Artium Originals</a></p>
 </footer>
 
+<dialog class="mentor-card" id="mentor-card" aria-labelledby="mc-name">
+  <button type="button" class="mc-close" id="mc-close" aria-label="Close">&times;</button>
+  <div class="mc-body" id="mc-body"></div>
+</dialog>
+
+<script src="https://artiumunmute.vercel.app/data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
