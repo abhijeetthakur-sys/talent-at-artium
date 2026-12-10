@@ -190,6 +190,7 @@
   var card = $('#mentor-card'), cardBody = $('#mc-body'), lastFocus = null;
   function openMentor(m) {
     lastFocus = document.activeElement;
+    if (window.TAA && TAA.count) TAA.count('mentor/' + m.id);
     cardBody.innerHTML = '';
     var ph = el('div', 'mc-photo'); var im = el('img'); im.src = '../' + m.photo; im.alt = m.name; im.width = m.w; im.height = m.h; ph.appendChild(im);
     var tx = el('div', 'mc-text');
@@ -262,6 +263,7 @@
     th.addEventListener('error', function () { th.src = 'https://i.ytimg.com/vi/' + r.video + '/hqdefault.jpg'; }, { once: true });
     btn.appendChild(th); btn.appendChild(el('span', 'show-tri'));
     btn.addEventListener('click', function () {
+      if (window.TAA && TAA.count) TAA.count('performance/' + r.p.slug);
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + r.video + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
       f.title = r.p.name + ' at unMute ' + r.e.city; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
