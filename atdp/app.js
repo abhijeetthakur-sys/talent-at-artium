@@ -191,11 +191,8 @@
     var h = el('h2', null, m.name); h.id = 'mc-name'; tx.appendChild(h);
     tx.appendChild(el('p', 'mc-bio', m.bio));
     var q = el('blockquote', 'mc-quote'); q.appendChild(el('q', null, m.quote)); tx.appendChild(q);
-    tx.appendChild(el('h3', null, 'What ' + m.first + ' teaches'));
-    var ul = el('ul', 'mc-topics');
-    m.topics.forEach(function (t) { var li = el('li', t[2] ? 'done' : 'later'); li.appendChild(el('b', null, t[0])); li.appendChild(el('span', null, t[1])); ul.appendChild(li); });
-    tx.appendChild(ul);
-    tx.appendChild(el('p', 'mc-key', 'Taught so far in full colour; still to come in grey.'));
+    tx.appendChild(el('h3', null, 'What ' + m.first + ' works on'));
+    tx.appendChild(el('p', 'mc-gist', m.gist));
     if (m.story) { var a = el('a', 'btn ghost mc-story', 'Read about one of ' + m.first + '’s sessions'); a.href = m.story; a.target = '_blank'; a.rel = 'noopener'; tx.appendChild(a); }
     cardBody.appendChild(ph); cardBody.appendChild(tx);
     if (card.showModal) card.showModal(); else card.setAttribute('open', '');
@@ -214,44 +211,36 @@
     li.appendChild(b); tiles.appendChild(li);
   });
 
-  /* ---------- the room: each lane's topics; pointing at one (or, left alone, each in turn) shows what it covers ---------- */
-  var lanes = $('#lanes');
+  /* ---------- the room: one line per lane, then the year so far, month by month (the gist, never the syllabus) ---------- */
+  var lanes = $('#lanes'), byId = {};
   M.forEach(function (m) {
-    var lane = el('article', 'lane');
-    var who = el('button', 'lane-who'); who.type = 'button'; who.setAttribute('aria-label', 'Meet ' + m.name);
-    var im = el('img'); im.src = '../' + m.photo; im.alt = ''; im.width = m.w; im.height = m.h; im.loading = 'lazy'; who.appendChild(im);
-    var nm = el('span', 'lw-text'); nm.appendChild(el('b', null, m.lane)); nm.appendChild(el('span', null, 'with ' + m.name)); who.appendChild(nm);
-    who.addEventListener('click', function () { openMentor(m); });
-    var right = el('div', 'lane-main');
-    var tl = el('ul', 'topics'), note = el('p', 'topic-note'); note.setAttribute('aria-live', 'polite');
-    var items = [], cur = -1, hold = false, tm;
-    function say(k) {
-      if (cur >= 0) items[cur].classList.remove('on');
-      cur = k; items[k].classList.add('on');
-      var t = m.topics[k];
-      note.classList.remove('in'); void note.offsetWidth;
-      note.innerHTML = ''; note.appendChild(el('b', null, t[0] + (t[2] ? '' : ' (coming up)'))); note.appendChild(document.createTextNode(t[1]));
-      note.classList.add('in');
-    }
-    m.topics.forEach(function (t, k) {
-      var li = el('li', t[2] ? 'done' : 'later'), b = el('button', null, t[0]); b.type = 'button';
-      b.addEventListener('mouseenter', function () { hold = true; say(k); });
-      b.addEventListener('focus', function () { hold = true; say(k); });
-      b.addEventListener('click', function () { hold = true; say(k); });
-      b.addEventListener('mouseleave', function () { hold = false; });
-      b.addEventListener('blur', function () { hold = false; });
-      li.appendChild(b); tl.appendChild(li); items.push(li);
-    });
-    right.appendChild(tl); right.appendChild(note);
-    lane.appendChild(who); lane.appendChild(right); lanes.appendChild(lane);
-    var taught = m.topics.map(function (t, k) { return t[2] ? k : -1; }).filter(function (k) { return k >= 0; });
-    say(taught[0] || 0);
-    if (!reduce) tm = setInterval(function () {
-      if (hold || document.hidden) return;
-      var nx = taught[(taught.indexOf(cur) + 1) % taught.length];
-      say(nx === undefined ? 0 : nx);
-    }, 3200 + Math.random() * 1200);
+    byId[m.id] = m;
+    var lane = el('button', 'lane'); lane.type = 'button'; lane.setAttribute('aria-label', 'Meet ' + m.name + ', ' + m.lane);
+    var im = el('img'); im.src = '../' + m.photo; im.alt = ''; im.width = m.w; im.height = m.h; im.loading = 'lazy'; lane.appendChild(im);
+    var tx = el('span', 'lane-text');
+    tx.appendChild(el('b', null, m.lane));
+    tx.appendChild(el('span', 'lane-gist', m.gist));
+    tx.appendChild(el('span', 'lane-who', 'with ' + m.name));
+    lane.appendChild(tx);
+    lane.addEventListener('click', function () { openMentor(m); });
+    lanes.appendChild(lane);
   });
+  var months = (window.ATDP_PROGRAMME || {}).months || [], ribbon = $('#ribbon');
+  months.forEach(function (mo, k) {
+    var li = el('li', 'mo');
+    var head = el('p', 'mo-when'); head.appendChild(el('b', null, mo.month));
+    if (!k || mo.year !== months[k - 1].year) head.appendChild(el('span', null, ' ' + mo.year));
+    li.appendChild(head);
+    var faces = el('span', 'mo-faces');
+    (mo.with || []).forEach(function (id) {
+      var m = byId[id]; if (!m) return;
+      var f = el('img'); f.src = '../' + m.photo; f.alt = ''; f.title = m.name; f.loading = 'lazy'; faces.appendChild(f);
+    });
+    li.appendChild(faces);
+    li.appendChild(el('p', 'mo-line', mo.line));
+    ribbon.appendChild(li);
+  });
+  if (!months.length) ribbon.hidden = true;
   if (!M.length) $('#room').hidden = true;
 
   /* ---------- watch: their unMute performances, newest first; click loads the official YouTube player ---------- */

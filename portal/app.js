@@ -5,7 +5,6 @@
    one path. Everything readable is real HTML; the canvas is the picture.
    ===================================================================== */
 import { layout, KEYS, PHOTOS, makeProjector, bodyPoints, photoSlots } from './world.js';
-import { createSound } from './sound.js';
 
 const html = document.documentElement;
 const $ = s => document.querySelector(s);
@@ -21,7 +20,6 @@ let canvas = $('#cosmos');
 let cosmosTried = false;
 let L = layout(innerWidth, innerHeight);
 let cosmos = null, mode = 'flat', settled = false, hovered = -1, leaving = false;
-let sound = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /* ---------- timers that a skip can cancel ---------- */
@@ -71,7 +69,6 @@ function setHover(k) {
   html.classList.toggle('focusing', k >= 0);
   if (cosmos) cosmos.setHover(k);
   if (flatCards) flatCards.forEach((g, i) => g.classList.toggle('on', i === k));
-  if (k >= 0 && sound) sound.touch(k);
 }
 
 /* ---------- the line: words arrive close together, like someone speaking ---------- */
@@ -253,7 +250,6 @@ function enter(k, e) {
   leaving = true;
   html.classList.add('leaving');
   hushVoices(); stopSpotlight();
-  if (sound) sound.touch(k);
   // the dive, then the avenue's own flood (avenues.js). Once the flood covers the screen,
   // stop drawing so the GPU and main thread are free for the next page.
   cosmos.warp(k, () => { go(); setTimeout(() => { if (cosmos) cosmos.park(); canvas.style.visibility = 'hidden'; }, 1000); }, 0.34);
@@ -399,14 +395,6 @@ async function startCosmos() {
     meter();
   });
   cosmos.start();
-
-  sound = createSound({ onPluck: g => cosmos && cosmos.pulse(0.35 * g) });
-  const sb = $('#sound');
-  sb.hidden = false;
-  sb.addEventListener('click', async () => {
-    if (sound.on) { sound.disable(); sb.setAttribute('aria-pressed', 'false'); sb.querySelector('.state').textContent = 'Sound off'; }
-    else { await sound.enable(); sb.setAttribute('aria-pressed', 'true'); sb.querySelector('.state').textContent = 'Sound on'; }
-  });
 
   const rp = $('#replay');
   rp.hidden = false;
