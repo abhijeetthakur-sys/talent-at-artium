@@ -68,9 +68,15 @@
   var releases = ((window.ORIGINALS || {}).songs || []).filter(function (s) {
     return [s.lead].concat(s.singers || []).some(function (n) { return n && byName[n.toLowerCase()]; });
   }).sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
-  var ACH = {};   // slug -> one short line under their name
-  stageRuns.forEach(function (r) { ACH[r.p.slug] = (r.past ? 'Sang at unMute ' : 'Singing at unMute ') + r.e.city; });
-  releases.forEach(function (s) { var p = byName[(s.lead || '').toLowerCase()]; if (p) ACH[p.slug] = 'Released “' + s.title + '”'; });
+  // where each student lives on the other avenues: their unMute artist page and their Originals profile
+  var UNMUTE_ARTIST = 'https://artiumunmute.vercel.app/artist/index.html?a=';
+  function slugOf(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  var ACH = {};   // slug -> { text, href, avenue }: one short line under their name, linking to that avenue
+  stageRuns.forEach(function (r) { ACH[r.p.slug] = { text: (r.past ? 'Sang at unMute ' : 'Singing at unMute ') + r.e.city, href: UNMUTE_ARTIST + encodeURIComponent(r.a.slug), avenue: 'unmute' }; });
+  releases.forEach(function (s) { var p = byName[(s.lead || '').toLowerCase()]; if (p) ACH[p.slug] = { text: 'Released “' + s.title + '”', href: '../originals/#p/' + slugOf(p.name), avenue: 'originals' }; });
+  function achLink(a, tag) {
+    var l = el('a', tag, a.text); l.href = a.href; l.setAttribute('data-avenue-link', a.avenue); l.setAttribute('data-avenue-deep', ''); return l;
+  }
 
   /* ---------- faces: two rails, each list doubled so the loop is seamless ---------- */
   var withPhoto = shuffle(D.people.filter(function (p) { return p.photo; }));
@@ -83,7 +89,7 @@
       li.appendChild(img(p, copy ? '' : p.name));
       li.appendChild(el('b', null, p.name));
       if (p.city) li.appendChild(el('span', null, p.city));
-      if (ACH[p.slug]) li.appendChild(el('em', null, ACH[p.slug]));
+      if (ACH[p.slug]) { var al = achLink(ACH[p.slug], 'ach'); if (copy) al.tabIndex = -1; li.appendChild(al); }
       track.appendChild(li);
     });
     track.style.setProperty('--dur', (list.length * 5.5) + 's');
@@ -267,7 +273,12 @@
     var who = el('span', 'show-who');
     if (r.p.photo) { var fi = img(r.p); fi.alt = ''; who.appendChild(fi); }
     var t = el('span'); t.appendChild(el('b', null, r.p.name)); t.appendChild(el('span', null, (song ? song + ', ' : '') + 'unMute ' + r.e.city + ', ' + fmtMonth(r.e.date)));
-    who.appendChild(t); cap.appendChild(who); c.appendChild(cap);
+    who.appendChild(t); cap.appendChild(who);
+    // onward: their unMute page, and their Originals profile if they have a release
+    var on = el('span', 'show-links');
+    on.appendChild(achLink({ text: 'Their unMute page', href: UNMUTE_ARTIST + encodeURIComponent(r.a.slug), avenue: 'unmute' }));
+    if (ACH[r.p.slug] && ACH[r.p.slug].avenue === 'originals') on.appendChild(achLink({ text: 'Hear them on Artium Originals', href: ACH[r.p.slug].href, avenue: 'originals' }));
+    cap.appendChild(on); c.appendChild(cap);
     shows.appendChild(c);
   });
   // who is singing next, grouped by show

@@ -46,6 +46,9 @@
   });
   var bySlug = new Map();
   PEOPLE.forEach(function (p) { bySlug.set(p.slug, p); p.photo = PHOTOS[p.slug] && PHOTOS[p.slug].photo ? '../' + PHOTOS[p.slug].photo : ''; });
+  // ATDP students, from the ATDP page's own cleared list (../atdp/students.js), so Originals can point back to the programme
+  var inATDP = new Set(((window.ATDP || {}).people || []).map(function (p) { return p.name.toLowerCase().trim(); }));
+  function atdpOf(p) { return inATDP.has(p.name.toLowerCase().trim()); }
   var unmuteOf = new Map(); SONGS.forEach(function (s) { (s.unmute || []).forEach(function (u) { unmuteOf.set(u.name, u); }); });
   var peopleOf = function (s) { var a = (s.lead ? [s.lead] : []).concat(s.singers, s.music, s.lyrics); return a.filter(function (n, i) { return a.indexOf(n) === i; }); };
   var credit = function (s) { return s.lead || (s.many ? 'Many voices' : list(s.singers.length ? s.singers : s.music)); };
@@ -269,6 +272,7 @@
     var story = p.led.filter(function (s) { return s.story; })[0];
     var links = [];
     if (u) links.push('<a href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep>Live at unMute ' + esc(u.city) + '</a>');
+    if (atdpOf(p)) links.push('<a href="../atdp/" data-avenue-link="atdp">ATDP student</a>');
     if (rich(p)) links.unshift('<a href="#p/' + p.slug + '">The full story</a>');
     else if (story) links.push('<a href="' + esc(story.story) + '" target="_blank" rel="noopener">Read the story</a>');
     return '<li class="artist">' +
@@ -298,7 +302,7 @@
   function avenueChip(p, avenue) {
     if (avenue === 'unmute') { var u = unmuteOf.get(p.name); return u ? '<a class="chip" style="--dot:#E00073" href="' + UNMUTE + encodeURIComponent(u.slug) + '" data-avenue-link="unmute" data-avenue-deep><i></i>Live at unMute ' + esc(u.city) + '</a>' : '<span class="chip" style="--dot:#E00073"><i></i>unMute</span>'; }
     if (avenue === 'originals') return '<button type="button" class="chip" style="--dot:#4C6FFF" data-scroll="pf-studio"><i></i>Artium Originals</button>';
-    if (avenue === 'atdp') return '<a class="chip" style="--dot:#E8A33D" href="../atdp/" data-avenue-link="atdp"><i></i>ATDP</a>';
+    if (avenue === 'atdp') return '<a class="chip" style="--dot:#E8A33D" href="../atdp/" data-avenue-link="atdp"><i></i>ATDP student</a>';
     return '';
   }
   function videoEmbed(url) {
@@ -321,7 +325,7 @@
       '<h2 class="pf-name" id="pf-name" tabindex="-1">' + esc(p.name) + '</h2>' +
       '<p class="pf-role">' + esc(roleLine(p)) + (main ? ', <a href="#' + main.id + '">' + esc(main.title) + '</a>' : '') + '</p>' +
       (main ? '<div class="pf-acts">' + playButton(main) + '<span class="plats">' + platLinks(main) + '</span></div>' : '') +
-      '<div class="pf-chips">' + (u ? avenueChip(p, 'unmute') : '') + (main && main.story ? '<a class="chip" href="' + esc(main.story) + '" target="_blank" rel="noopener"><i></i>Read the story</a>' : '') + '</div>' +
+      '<div class="pf-chips">' + (atdpOf(p) ? avenueChip(p, 'atdp') : '') + (u ? avenueChip(p, 'unmute') : '') + (main && main.story ? '<a class="chip" href="' + esc(main.story) + '" target="_blank" rel="noopener"><i></i>Read the story</a>' : '') + '</div>' +
       '</div></header>';
     // the gallery: every photo whole, caption underneath (journey, studio and extra photos in one list, no repeats)
     var items = [], seen = {};
@@ -760,6 +764,7 @@
     return img +
       '<h2 class="p-person" id="panel-title" tabindex="-1">' + esc(p.name) + '</h2>' +
       '<p class="p-roles">' + esc(roleLine(p)) + '</p>' +
+      (atdpOf(p) ? '<div class="pf-chips p-chips">' + avenueChip(p, 'atdp') + '</div>' : '') +
       (u ? stitchFor(u) : '') +
       (p.led.length ? '<div class="p-play"><button type="button" class="play" data-playall="' + p.slug + '">' + PLAY_ICON + '<span>' + (p.led.length > 1 ? 'Play all' : 'Play') + '</span></button></div>' +
         '<section class="p-songs"><h3>Releases</h3><div class="minis">' + p.led.map(function (s) { return mini(s, s.genre || ''); }).join('') + '</div></section>' : '') +
