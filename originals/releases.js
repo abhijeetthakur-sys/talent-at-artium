@@ -4,6 +4,257 @@ window.ORIGINALS = {
  "built": "2026-12-08",
  "songs": [
   {
+   "title": "Gagan Ki Ot",
+   "date": "2026-12-04",
+   "singers": [
+    "Abhishek Marotkar"
+   ],
+   "many": false,
+   "lyrics": [
+    "Sant Kabir"
+   ],
+   "music": [
+    "Bijoy Daga"
+   ],
+   "language": "Hindi",
+   "genre": "Devotional",
+   "youtube": "https://youtu.be/oKioOmEsMTc",
+   "spotify": "https://open.spotify.com/track/3K1Kp7UnyJVR9fRU2zvWd8",
+   "apple": "https://music.apple.com/in/album/gagan-ki-ot/6839255032?i=6839255177",
+   "jiosaavn": "",
+   "isrc": "",
+   "line": "A student composes. His own Artium teacher sings. Kabir on inner archery, in a meditative acoustic soundscape.",
+   "lead": "Abhishek Marotkar",
+   "credits": [
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Producer"
+    },
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Mix engineer and mastering engineer"
+    },
+    {
+     "names": [
+      "Vasuki Wakte"
+     ],
+     "person": true,
+     "role": "Guitars and additional programming"
+    },
+    {
+     "names": [
+      "Jaydeep Bagwadkar"
+     ],
+     "person": true,
+     "role": "Vocal conductor"
+    },
+    {
+     "names": [
+      "Artium Studio, Mumbai"
+     ],
+     "person": false,
+     "role": "Recorded at"
+    },
+    {
+     "names": [
+      "Abhijeet Thakur"
+     ],
+     "person": true,
+     "role": "Artwork"
+    },
+    {
+     "names": [
+      "Sanket Jaiswar"
+     ],
+     "person": true,
+     "role": "Artwork"
+    },
+    {
+     "names": [
+      "Deepali Daga, Ananya, Alisha"
+     ],
+     "person": false,
+     "role": "Video"
+    },
+    {
+     "names": [
+      "Abhijeet Thakur"
+     ],
+     "person": true,
+     "role": "Project lead and A&R"
+    },
+    {
+     "names": [
+      "Paras, Aniket, Sanjana & Karan"
+     ],
+     "person": false,
+     "role": "Social Media & Content"
+    }
+   ],
+   "subgenre": "Nirguni Kabir Bhajan",
+   "about": "A contemplative indie-devotional release reinterpreting Sant Kabir's mystic poetry of inner archery, with warm acoustic textures, resonant drones and reflective vocals.",
+   "id": "gagan-ki-ot",
+   "yt": "oKioOmEsMTc",
+   "art": "img/originals/gagan-ki-ot.jpg",
+   "colors": [
+    "#1e2331",
+    "#23242b",
+    "#1d2029",
+    "#0a1120",
+    "#322e2c",
+    "#09101f",
+    "#060e1d",
+    "#141925",
+    "#040812"
+   ],
+   "thumb": "img/originals/thumb/gagan-ki-ot.jpg",
+   "story": "",
+   "unmute": [
+    {
+     "name": "Abhishek Marotkar",
+     "slug": "abhishek-marotkar",
+     "city": "Mumbai",
+     "vids": [
+      {
+       "id": "S0VNwOoyYZ0",
+       "song": "Khel Mandala"
+      },
+      {
+       "id": "vcypATSglXY",
+       "song": "Chappa Chappa"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Maa Ambe",
+   "date": "2026-10-12",
+   "singers": [
+    "Abhijit Patil"
+   ],
+   "many": false,
+   "lyrics": [
+    "Abhijit Patil"
+   ],
+   "music": [
+    "Abhijit Patil"
+   ],
+   "language": "Hindi",
+   "genre": "Devotional",
+   "youtube": "https://youtu.be/lPG003I0QqA",
+   "spotify": "https://open.spotify.com/track/1y0bOm9T5FoFhPhBhjazOW",
+   "apple": "https://music.apple.com/in/album/maa-ambe/6820514163?i=6820514449",
+   "jiosaavn": "",
+   "isrc": "",
+   "line": "Artium's head of academics sings a prayer to Maa Renuka of Mahur Gad, his own composition.",
+   "lead": "Abhijit Patil",
+   "credits": [
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Producer"
+    },
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Mix engineer and mastering engineer"
+    },
+    {
+     "names": [
+      "Vasuki Wakte"
+     ],
+     "person": true,
+     "role": "Guitars and additional programming"
+    },
+    {
+     "names": [
+      "Jaydeep Bagwadkar"
+     ],
+     "person": true,
+     "role": "Vocal conductor"
+    },
+    {
+     "names": [
+      "Abhijeet Thakur"
+     ],
+     "person": true,
+     "role": "Backing Vocals"
+    },
+    {
+     "names": [
+      "Jaydeep Bagwadkar"
+     ],
+     "person": true,
+     "role": "Backing Vocals"
+    },
+    {
+     "names": [
+      "Artium Studio, Mumbai"
+     ],
+     "person": false,
+     "role": "Recorded at"
+    },
+    {
+     "names": [
+      "Sanket Jaiswar"
+     ],
+     "person": true,
+     "role": "Artwork"
+    },
+    {
+     "names": [
+      "Sohan Kotian"
+     ],
+     "person": true,
+     "role": "Video"
+    },
+    {
+     "names": [
+      "Abhijeet Thakur"
+     ],
+     "person": true,
+     "role": "Project lead and A&R"
+    },
+    {
+     "names": [
+      "Paras, Aniket, Sanjana & Karan"
+     ],
+     "person": false,
+     "role": "Social Media & Content"
+    }
+   ],
+   "subgenre": "Ambe Bhajan",
+   "about": "A heartfelt Hindi devotional song dedicated to Maa Renuka of Mahur Gad, revered as Bhavani, Jagadamba and the mother of Lord Parashurama. A prayer of devotion, surrender and divine grace.",
+   "id": "maa-ambe",
+   "yt": "lPG003I0QqA",
+   "art": "img/originals/maa-ambe.jpg",
+   "colors": [
+    "#7f603c",
+    "#5a4c40",
+    "#523824",
+    "#7a5329",
+    "#894c2d",
+    "#56351a",
+    "#9b5227",
+    "#9f5138",
+    "#8a5c3b"
+   ],
+   "thumb": "img/originals/thumb/maa-ambe.jpg",
+   "story": "",
+   "unmute": []
+  },
+  {
    "title": "Hari Hari Naam Japo Re",
    "date": "2026-09-18",
    "singers": [
@@ -102,6 +353,133 @@ window.ORIGINALS = {
    "thumb": "img/originals/thumb/hari-hari-naam-japo-re.jpg",
    "story": "https://artium-newsletters.vercel.app/paramita-hari-hari-naam-japo-re.html",
    "unmute": []
+  },
+  {
+   "title": "Deva Ganeshaya",
+   "date": "2026-09-18",
+   "singers": [
+    "Jaydeep Bagwadkar",
+    "Anvita Mohod"
+   ],
+   "many": false,
+   "lyrics": [
+    "Neetu Saini"
+   ],
+   "music": [
+    "Atharva Bhatade",
+    "Akshay Purandare"
+   ],
+   "language": "Hindi",
+   "genre": "Devotional",
+   "youtube": "https://youtu.be/mU9F9HUc8Q0",
+   "spotify": "https://open.spotify.com/track/2MHZcEnzzi6DmuBFSP6iIL",
+   "apple": "",
+   "jiosaavn": "",
+   "isrc": "",
+   "line": "Two Artium teachers sing a Ganpati bhajan that goes inward instead of loud.",
+   "lead": "Jaydeep Bagwadkar",
+   "credits": [
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Producer"
+    },
+    {
+     "names": [
+      "Akshay Purandare"
+     ],
+     "person": true,
+     "role": "Mix engineer and mastering engineer"
+    },
+    {
+     "names": [
+      "Prissha Cholera"
+     ],
+     "person": true,
+     "role": "Backing Vocals"
+    },
+    {
+     "names": [
+      "Neev Kanani"
+     ],
+     "person": true,
+     "role": "Backing Vocals"
+    },
+    {
+     "names": [
+      "Artium Studios, Mumbai"
+     ],
+     "person": false,
+     "role": "Recorded at"
+    },
+    {
+     "names": [
+      "Sanket Jaiswar"
+     ],
+     "person": true,
+     "role": "Artwork"
+    },
+    {
+     "names": [
+      "Sohan Kotian"
+     ],
+     "person": true,
+     "role": "Video"
+    },
+    {
+     "names": [
+      "Abhijeet Thakur"
+     ],
+     "person": true,
+     "role": "Project lead and A&R"
+    },
+    {
+     "names": [
+      "Paras, Aniket, Sanjana & Karan"
+     ],
+     "person": false,
+     "role": "Social Media & Content"
+    }
+   ],
+   "subgenre": "Ganpati Bhajan",
+   "about": "A devotional offering to Lord Ganesha, Deva Ganeshaya combines intimate lyrics with a deeper, slightly darker musical palette that reflects both his immense presence and the comfort of unwavering faith.",
+   "id": "deva-ganeshaya",
+   "yt": "mU9F9HUc8Q0",
+   "art": "img/originals/deva-ganeshaya.jpg",
+   "colors": [
+    "#2e353a",
+    "#606e78",
+    "#464f56",
+    "#383c42",
+    "#69757d",
+    "#575a5c",
+    "#32170c",
+    "#5b3315",
+    "#2e170c"
+   ],
+   "thumb": "img/originals/thumb/deva-ganeshaya.jpg",
+   "story": "",
+   "unmute": [
+    {
+     "name": "Jaydeep Bagwadkar",
+     "slug": "jaydeep",
+     "city": "Mumbai",
+     "vids": [
+      {
+       "id": "vcypATSglXY",
+       "song": "Chappa Chappa"
+      }
+     ]
+    },
+    {
+     "name": "Anvita Mohod",
+     "slug": "anvita-mohod",
+     "city": "Mumbai",
+     "vids": []
+    }
+   ]
   },
   {
    "title": "Jo Radhe Ka Prem",
