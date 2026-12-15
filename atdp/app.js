@@ -363,6 +363,13 @@
       x.track.style.setProperty('--dur', Math.round(setW / 40) + 's');   // about 40px a second
     });
   }
+  /* a link like atdp/#mentor-rachel (from unMute or Originals) opens that mentor's card */
+  (function () {
+    var h = (location.hash || '').match(/^#mentor-([a-z0-9-]+)$/i);
+    if (!h) return;
+    var m = M.filter(function (x) { return x.id === h[1]; })[0];
+    if (m) setTimeout(function () { openMentor(m); }, 400);
+  })();
   if (quotes('cloud').length) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fillCloud);
   else $('.words').hidden = true;
 })();
