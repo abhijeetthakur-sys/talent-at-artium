@@ -112,6 +112,16 @@
   function pLink(n) { var p = PEOPLE.get(n); return '<a class="person-link" href="#p/' + p.slug + '">' + esc(n) + '</a>'; }
   function byLine(s) { return s.lead ? pLink(s.lead) : 'Many voices, from across Artium'; }
   var PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  /* share a song: the song card from the unMute site's share.js (story or post, cover art, where to listen), or the link if that is not loaded */
+  var SHARE_LOG = 'https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec';   // the Shares tab of the unMute performers sheet
+  var SHARE_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V2.5M6 6l4-4 4 4M4 10v6.5h12V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function shareButton(s) { return '<button type="button" class="play share" data-share="' + s.id + '" aria-label="Share ' + esc(s.title) + '">' + SHARE_ICON + '<span>Share</span></button>'; }
+  function shareSong(s, btn) {
+    var url = 'https://talent-at-artium.vercel.app/originals/s/' + s.id + '/';
+    if (window.UMShare && UMShare.originals) return UMShare.originals(s, { returnFocus: btn, endpoint: SHARE_LOG });
+    if (navigator.share) navigator.share({ title: s.title, url: url }).catch(function () {});
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { btn.querySelector('span').textContent = 'Link copied'; });
+  }
   function playButton(s) { return '<button type="button" class="play" data-play="' + s.id + '">' + PLAY_ICON + '<span>' + (s.yt ? 'Play' : 'Play on Spotify') + '</span></button>'; }
 
   /* header: one Talent at Artium entry, like unMute's */
@@ -324,7 +334,7 @@
       '<div><p class="pf-kick">Artium Originals</p>' +
       '<h2 class="pf-name" id="pf-name" tabindex="-1">' + esc(p.name) + '</h2>' +
       '<p class="pf-role">' + esc(roleLine(p)) + (main ? ', <a href="#' + main.id + '">' + esc(main.title) + '</a>' : '') + '</p>' +
-      (main ? '<div class="pf-acts">' + playButton(main) + '<span class="plats">' + platLinks(main) + '</span></div>' : '') +
+      (main ? '<div class="pf-acts">' + playButton(main) + shareButton(main) + '<span class="plats">' + platLinks(main) + '</span></div>' : '') +
       '<div class="pf-chips">' + (atdpOf(p) ? avenueChip(p, 'atdp') : '') + (u ? avenueChip(p, 'unmute') : '') + (main && main.story ? '<a class="chip" href="' + esc(main.story) + '" target="_blank" rel="noopener"><i></i>Read the story</a>' : '') + '</div>' +
       '</div></header>';
     // the gallery: every photo whole, caption underneath (journey, studio and extra photos in one list, no repeats)
@@ -749,7 +759,7 @@
       '<h2 class="p-title" id="panel-title" tabindex="-1">' + esc(s.title) + '</h2>' +
       '<p class="p-by">' + byLine(s) + '</p>' +
       '<dl class="p-facts">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      '<div class="p-play">' + playButton(s) + '</div>' +
+      '<div class="p-play">' + playButton(s) + shareButton(s) + '</div>' +
       '<p class="plats p-links">' + platLinks(s) + '</p>' +
       (s.line || s.about ? '<p class="p-line">' + esc(s.line || s.about) + (s.story ? '<br><a href="' + esc(s.story) + '" target="_blank" rel="noopener">Read the story</a>' : '') + '</p>' : '') +
       (credits.length || (s.credits || []).length ? '<dl class="p-credits">' + credits.map(function (c) { return '<div><dt>' + c[0] + '</dt><dd>' + list(c[1].map(pLink)) + '</dd></div>'; }).join('') +
@@ -921,6 +931,8 @@
     dock.hidden = true; playingId = null; setPlaying(false); document.body.classList.remove('has-dock');
   }
   document.addEventListener('click', function (e) {
+    var sb = e.target.closest('[data-share]');
+    if (sb) { e.preventDefault(); var ss = byId.get(sb.dataset.share); if (ss) shareSong(ss, sb); return; }
     var b = e.target.closest('[data-play]');
     if (b) {
       e.preventDefault();

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/originals/s/:id", "destination": "/originals/s/index.html" },
+    { "source": "/originals/s/:id/", "destination": "/originals/s/index.html" }
+  ]
+}

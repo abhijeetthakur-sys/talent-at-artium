@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Artium Originals</title>
+<meta property="og:title" content="Artium Originals"><meta property="og:description" content="Artium Academy's own label. Hear every release and meet the artists behind them.">
+<script>
+(function () {
+  function via() {
+    var u = navigator.userAgent, r = document.referrer, q = location.search, h = '';
+    try { h = r ? new URL(r).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+    var app = /Instagram/.test(u) ? 'Instagram' : /Barcelona/.test(u) ? 'Threads' : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/.test(u) ? 'Facebook' :
+      /LinkedInApp/.test(u) ? 'LinkedIn' : /Snapchat/.test(u) ? 'Snapchat' : /Twitter/.test(u) ? 'X' : /WhatsApp/.test(u) ? 'WhatsApp' :
+      /Telegram/.test(u) ? 'Telegram' : /Pinterest/.test(u) ? 'Pinterest' : '';
+    if (!app && h) app = /instagram/.test(h) ? 'Instagram' : /threads\.net/.test(h) ? 'Threads' : /facebook|fb\.|messenger/.test(h) ? 'Facebook' :
+      /whatsapp/.test(h) ? 'WhatsApp' : /^t\.co$|twitter|^x\.com/.test(h) ? 'X' : /linkedin|lnkd/.test(h) ? 'LinkedIn' : /youtube/.test(h) ? 'YouTube' :
+      /google\./.test(h) ? 'Google search' : /snapchat/.test(h) ? 'Snapchat' : /telegram/.test(h) ? 'Telegram' : /artium/.test(h) ? 'Artium site' : h;
+    if (!app && /[?&](igsh|igshid)=/.test(q)) app = 'Instagram';
+    if (!app && /[?&]fbclid=/.test(q)) app = 'Facebook or Instagram';
+    if (!app && /android-app:\/\/com\.whatsapp/.test(r)) app = 'WhatsApp';
+    return app || 'No trace (WhatsApp, Messages or typed)';
+  }
+  var id = (location.pathname.match(/\/s\/([^\/]+)/) || [])[1] || '';
+  try { if (id && navigator.sendBeacon) navigator.sendBeacon('https://script.google.com/macros/s/AKfycbxuoOuCJkiU6EgbmIwfTIs5eWXAPTZrx0aD_bJ2J8vI59YtjWuv_JwZ39s1NtVFpexVIw/exec', JSON.stringify({ kind: 'share', event: 'visit', artist: id, page: location.href, ref: via(), device: /Mobi|Android|iPhone|iPad/.test(navigator.userAgent) ? 'phone' : 'computer' })); } catch (e) {}
+  location.replace('/originals/' + (id ? '#' + id : ''));
+})();
+</script></head><body style="background:#0E080C"></body></html>

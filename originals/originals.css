@@ -91,6 +91,9 @@ body.playing .fc-play{background:var(--wave);color:#fff}
 .play:hover{transform:scale(1.03)}
 .play svg{width:18px;height:18px;fill:currentColor}
 .play.on{background:var(--wave);color:#fff}
+.play.share{background:linear-gradient(100deg,var(--c),var(--wave));color:#fff;padding:0 24px 0 20px}
+.play.share svg{fill:none}
+.play.share:hover{filter:brightness(1.08)}
 .plats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ivory-2)}
 .plats a{text-decoration:none;display:inline-flex;align-items:center;gap:5px;min-height:32px;transition:color .25s}
 .plats a::after{content:"";width:6px;height:6px;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;opacity:.6}
