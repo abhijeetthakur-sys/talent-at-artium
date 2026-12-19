@@ -772,13 +772,14 @@
     var u = unmuteOf.get(p.name), pic = picture(p);
     var role = function (s) { var a = []; if (p.composed.indexOf(s) >= 0) a.push('music'); if (p.wrote.indexOf(s) >= 0) a.push('lyrics'); if (p.sang.indexOf(s) >= 0 && s.lead !== p.name) a.push('vocals'); return (a.length ? a.join(' and ').replace(/^./, function (c) { return c.toUpperCase(); }) + ', ' : '') + (s.lead ? 'for ' + s.lead : 'many voices'); };
     var others = p.songs.filter(function (s) { return p.led.indexOf(s) < 0; });
-    var img = pic ? (pic.face ? '<div class="p-face"><img alt="' + esc(p.name) + '" src="' + pic.src + '"></div>' : '<div class="p-cover" style="--ph:' + ph(pic.s) + ';--glow:' + pic.s._accent + '"><img alt="" src="' + pic.src + '"></div>') : '';
+    var img = pic ? (pic.face ? '<div class="p-face"><img alt="' + esc(p.name) + '" src="' + pic.src + '"></div>' : '<a class="p-cover-link" href="#' + pic.s.id + '" aria-label="Open ' + esc(pic.s.title) + '"><div class="p-cover" style="--ph:' + ph(pic.s) + ';--glow:' + pic.s._accent + '"><img alt="" src="' + pic.src + '"></div></a>') : '';
     return img +
       '<h2 class="p-person" id="panel-title" tabindex="-1">' + esc(p.name) + '</h2>' +
       '<p class="p-roles">' + esc(roleLine(p)) + '</p>' +
       (atdpOf(p) ? '<div class="pf-chips p-chips">' + avenueChip(p, 'atdp') + '</div>' : '') +
       (u ? stitchFor(u) : '') +
-      (p.led.length ? '<div class="p-play"><button type="button" class="play" data-playall="' + p.slug + '">' + PLAY_ICON + '<span>' + (p.led.length > 1 ? 'Play all' : 'Play') + '</span></button></div>' +
+      (p.led.length ? '<div class="p-play"><button type="button" class="play" data-playall="' + p.slug + '">' + PLAY_ICON + '<span>' + (p.led.length > 1 ? 'Play all' : 'Play') + '</span></button>' + shareButton(p.led[0]) + '</div>' +
+        (p.led.length === 1 ? '<p class="plats p-links">' + platLinks(p.led[0]) + '</p>' : '') +
         '<section class="p-songs"><h3>Releases</h3><div class="minis">' + p.led.map(function (s) { return mini(s, s.genre || ''); }).join('') + '</div></section>' : '') +
       (others.length ? '<section class="p-songs"><h3>' + (p.led.length ? 'Also worked on' : 'Worked on') + '</h3><div class="minis">' + others.map(function (s) { return mini(s, role(s)); }).join('') + '</div></section>' : '');
   }
