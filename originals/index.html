@@ -59,9 +59,13 @@
 
 <section class="collection" id="collection" aria-labelledby="coll-title">
   <div class="coll-head">
-    <h2 class="sentence" id="coll-title">
-      <span>Every release, </span><button type="button" data-mode="colour" aria-pressed="true">by colour</button><span>, </span><button type="button" data-mode="people" aria-pressed="false">by the people who made it</button><span>, or </span><button type="button" data-mode="mood" aria-pressed="false">by mood</button><span>.</span>
-    </h2>
+    <h2 class="coll-title" id="coll-title">Every release</h2>
+    <div class="views" role="group" aria-label="Arrange the releases by">
+      <span class="views-lab" aria-hidden="true">Arrange by</span>
+      <button type="button" data-mode="colour" aria-pressed="true"><i class="vi vi-colour" aria-hidden="true"></i>Colour</button>
+      <button type="button" data-mode="people" aria-pressed="false"><i class="vi vi-people" aria-hidden="true"></i>Who made it</button>
+      <button type="button" data-mode="genre" aria-pressed="false"><i class="vi vi-genre" aria-hidden="true"></i>Genre</button>
+    </div>
     <p class="status" id="status" aria-live="polite"></p>
   </div>
   <div class="field" id="field">

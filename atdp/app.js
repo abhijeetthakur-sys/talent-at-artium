@@ -84,11 +84,13 @@
   [].forEach.call(document.querySelectorAll('.faces .track'), function (track, r) {
     var list = r ? withPhoto.slice(half) : withPhoto.slice(0, half);
     for (var copy = 0; copy < 2; copy++) list.forEach(function (p) {
-      var li = el('li');
-      if (copy) li.setAttribute('aria-hidden', 'true');
-      li.appendChild(img(p, copy ? '' : p.name));
-      li.appendChild(el('b', null, p.name));
-      if (p.city) li.appendChild(el('span', null, p.city));
+      var li = el('li'), open = el('button', 'face-open'); open.type = 'button';
+      if (copy) { li.setAttribute('aria-hidden', 'true'); open.tabIndex = -1; }
+      open.appendChild(img(p, copy ? '' : p.name));
+      open.appendChild(el('b', null, p.name));
+      if (p.city) open.appendChild(el('span', null, p.city));
+      open.addEventListener('click', function () { openPerson(p); });
+      li.appendChild(open);
       if (ACH[p.slug]) { var al = achLink(ACH[p.slug], 'ach'); if (copy) al.tabIndex = -1; li.appendChild(al); }
       track.appendChild(li);
     });
@@ -201,6 +203,45 @@
     tx.appendChild(el('h3', null, 'What ' + m.first + ' works on'));
     tx.appendChild(el('p', 'mc-gist', m.gist));
     if (m.story) { var a = el('a', 'btn ghost mc-story', 'Read about one of ' + m.first + '’s sessions'); a.href = m.story; a.target = '_blank'; a.rel = 'noopener'; tx.appendChild(a); }
+    cardBody.appendChild(ph); cardBody.appendChild(tx);
+    if (card.showModal) card.showModal(); else card.setAttribute('open', '');
+    cardBody.scrollTop = 0;
+  }
+  /* ---------- a person's card: same dialog as the mentors. Their photo, their answers and where to hear them ---------- */
+  function openPerson(p) {
+    lastFocus = document.activeElement;
+    if (window.TAA && TAA.count) TAA.count('person/' + p.slug);
+    cardBody.innerHTML = '';
+    var ph = el('div', 'mc-photo'); var im = img(p, p.name); im.loading = 'eager'; ph.appendChild(im);
+    var tx = el('div', 'mc-text');
+    if (p.sings) tx.appendChild(el('p', 'mc-lane', p.sings));
+    var h = el('h2', null, p.name); h.id = 'mc-name'; tx.appendChild(h);
+    if (p.city) tx.appendChild(el('p', 'mc-bio', 'From ' + p.city));
+    Object.keys(D.quotes).forEach(function (f) {
+      (D.quotes[f] || []).forEach(function (q) {
+        if (q.who !== p.slug) return;
+        tx.appendChild(el('h3', null, QUESTION[q.q || 'meaning'] || ''));
+        var bq = el('blockquote', 'mc-quote'); bq.appendChild(el('q', null, q.text)); tx.appendChild(bq);
+      });
+    });
+    var runs = stageRuns.filter(function (r) { return r.p === p; }), mine = releases.filter(function (s) {
+      return [s.lead].concat(s.singers || []).some(function (n) { return n && n.toLowerCase() === p.name.toLowerCase(); });
+    });
+    if (runs.length || mine.length) {
+      tx.appendChild(el('h3', null, 'Hear ' + p.name.split(' ')[0]));
+      var row = el('div', 'mc-links');
+      runs.forEach(function (r) {
+        var a = el('a', 'btn ghost', (r.past ? 'Sang at unMute ' : 'Singing at unMute ') + r.e.city + ', ' + fmtDay(r.e.date));
+        a.href = UNMUTE_ARTIST + encodeURIComponent(r.a.slug); a.setAttribute('data-avenue-link', 'unmute'); a.setAttribute('data-avenue-deep', ''); row.appendChild(a);
+      });
+      mine.forEach(function (s) {
+        var a = el('a', 'mc-song'); a.href = '../originals/#' + s.id; a.setAttribute('data-avenue-link', 'originals'); a.setAttribute('data-avenue-deep', '');
+        var c = el('img'); c.src = '../' + (s.thumb || s.art); c.alt = ''; c.width = 56; c.height = 56; a.appendChild(c);
+        var t = el('span'); t.appendChild(el('b', null, s.title)); t.appendChild(el('small', null, 'Artium Originals, ' + fmtMonth(s.date))); a.appendChild(t);
+        row.appendChild(a);
+      });
+      tx.appendChild(row);
+    }
     cardBody.appendChild(ph); cardBody.appendChild(tx);
     if (card.showModal) card.showModal(); else card.setAttribute('open', '');
     cardBody.scrollTop = 0;
@@ -333,7 +374,10 @@
     b.style.setProperty('--fd', rnd(5, 9).toFixed(1) + 's');
     b.style.setProperty('--fdl', (-rnd(0, 6)).toFixed(1) + 's');
     b.style.setProperty('--ph', Math.round(rnd(130, 175)) + 'px');
-    var ph = img(p, copy ? '' : p.name); ph.loading = 'eager'; b.appendChild(ph);
+    var open = el('button', 'open'); open.type = 'button'; open.setAttribute('aria-label', 'More about ' + p.name);
+    if (copy) open.tabIndex = -1;
+    var ph = img(p, ''); ph.loading = 'eager'; open.appendChild(ph); b.appendChild(open);
+    b.addEventListener('click', function () { openPerson(p); });
     var say = el('div', 'say');
     say.appendChild(el('span', 'qn', QSHORT[q.q]));
     say.appendChild(el('q', null, q.text));
@@ -363,11 +407,12 @@
       x.track.style.setProperty('--dur', Math.round(setW / 40) + 's');   // about 40px a second
     });
   }
-  /* a link like atdp/#mentor-rachel (from unMute or Originals) opens that mentor's card */
+  /* a link like atdp/#mentor-rachel (from unMute or Originals) opens that mentor's card; atdp/#p-ian-daniel opens a person's */
   (function () {
-    var h = (location.hash || '').match(/^#mentor-([a-z0-9-]+)$/i);
+    var h = (location.hash || '').match(/^#(mentor|p)-([a-z0-9-]+)$/i);
     if (!h) return;
-    var m = M.filter(function (x) { return x.id === h[1]; })[0];
+    if (h[1] === 'p') { if (bySlug[h[2]]) setTimeout(function () { openPerson(bySlug[h[2]]); }, 400); return; }
+    var m = M.filter(function (x) { return x.id === h[2]; })[0];
     if (m) setTimeout(function () { openMentor(m); }, 400);
   })();
   if (quotes('cloud').length) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fillCloud);

@@ -97,12 +97,14 @@
     if (a._grey) return b._hue.l - a._hue.l;
     return ((a._hue.h + 25) % 360) - ((b._hue.h + 25) % 360);
   });
-  var MOODS = [
-    { label: 'Devotion', test: function (s) { return s.genre === 'Devotional'; } },
-    { label: 'Raag', test: function (s) { return s.genre === 'Classical'; } },
-    { label: 'Pop and beyond', test: function () { return true; } }
+  // genre groups for the collection, in this order; anything the sheet adds later lands in the last one
+  var GENRES = [
+    { label: 'Pop', test: function (s) { return /pop/i.test(s.genre || ''); } },
+    { label: 'Devotional', test: function (s) { return s.genre === 'Devotional'; } },
+    { label: 'Classical', test: function (s) { return s.genre === 'Classical'; } },
+    { label: 'Folk and more', test: function () { return true; } }
   ];
-  SONGS.forEach(function (s) { for (var i = 0; i < MOODS.length; i++) if (MOODS[i].test(s)) { s._mood = MOODS[i].label; break; } });
+  SONGS.forEach(function (s) { for (var i = 0; i < GENRES.length; i++) if (GENRES[i].test(s)) { s._genre = GENRES[i].label; break; } });
 
   /* ---------- shared bits ---------- */
   function platLinks(s) {
@@ -426,7 +428,7 @@
 
 
   /* =====================================================================
-     THE COLLECTION: every release, by colour, by the people, or by mood.
+     THE COLLECTION: every release, by colour, by the people who made it, or by genre.
      ===================================================================== */
   var field = $('#field'), tilesEl = $('#tiles'), labelsEl = $('#labels'), deco = $('#deco'), tip = $('#tip'), statusEl = $('#status');
   SONGS.forEach(function (s) {
@@ -552,16 +554,16 @@
     SONGS.forEach(function (s) { if (order.indexOf(s.id) < 0) order.push(s.id); });
     return { pos: pos, H: H, labels: labels, deco: lines.join(''), order: order };
   }
-  function layoutMood(W) {
-    var groups = MOODS.map(function (m) { return { label: m.label, items: SONGS.filter(function (s) { return s._mood === m.label; }) }; }).filter(function (g) { return g.items.length; });
+  function layoutGenre(W) {
+    var groups = GENRES.map(function (m) { return { label: m.label, items: SONGS.filter(function (s) { return s._genre === m.label; }) }; }).filter(function (g) { return g.items.length; });
     return layoutGroups(W, groups);
   }
 
-  var LAYOUTS = { colour: layoutColour, people: layoutPeople, mood: layoutMood };
+  var LAYOUTS = { colour: layoutColour, people: layoutPeople, genre: layoutGenre };
   var mode = 'colour';
-  try { var saved = localStorage.getItem('originals.view'); if (LAYOUTS[saved]) mode = saved; } catch (e) {}
+  try { var saved = localStorage.getItem('originals.view'); if (saved === 'mood') saved = 'genre'; if (LAYOUTS[saved]) mode = saved; } catch (e) {}
   var current = null, arrangeId = 0, focusPerson = null;
-  var modeLine = { colour: 'Warm at the centre, cooling outward. Pick any cover.', people: innerWidth < 760 ? 'Tap a name to follow them.' : 'Threads join every release to the people who made it. Pick anyone to follow them.', mood: 'Pick any cover.' };
+  var modeLine = { colour: 'Warm at the centre, cooling outward. Pick any cover.', people: innerWidth < 760 ? 'Tap a name to follow them.' : 'Threads join every release to the people who made it. Pick anyone to follow them.', genre: 'Pop, devotional, classical and more. Pick any cover.' };
 
   function arrange(animate) {
     var W = field.clientWidth, L = LAYOUTS[mode](W);
@@ -590,10 +592,10 @@
       labelsEl.appendChild(el);
       requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('in'); }); });
     });
-    document.querySelectorAll('.sentence button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
+    document.querySelectorAll('.views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
     applyFocus();
   }
-  document.querySelectorAll('.sentence button').forEach(function (b) {
+  document.querySelectorAll('.views button').forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.dataset.mode === mode) return;
       mode = b.dataset.mode;
@@ -645,7 +647,7 @@
      ===================================================================== */
   var sEl = $('#search'), sq = $('#sq'), sRes = $('#s-results'), sHint = $('#s-hint'), sActive = -1, sItems = [], sLastFocus = null;
   var norm = function (s) { return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
-  SONGS.forEach(function (s) { s._text = norm([s.title, s.lead, s.language, s.genre, s._mood].concat(s.singers, s.music, s.lyrics).join(' ')); s._ttl = norm(s.title); });
+  SONGS.forEach(function (s) { s._text = norm([s.title, s.lead, s.language, s.genre, s._genre].concat(s.singers, s.music, s.lyrics).join(' ')); s._ttl = norm(s.title); });
   PEOPLE.forEach(function (p) { p._n = norm(p.name); });
   function mark(text, q) {
     var t = norm(text), out = esc(text);
@@ -680,7 +682,7 @@
         sItems.push({ kind: 's', s: s });
         html += '<li class="s-item" role="option" id="sr-' + (sItems.length - 1) + '" data-i="' + (sItems.length - 1) + '">' +
           '<span class="th" style="--ph:' + ph(s) + '"><img alt="" src="' + thumb(s) + '"></span>' +
-          '<span class="tx"><b>' + mark(s.title, q) + '</b><small>' + esc(credit(s)) + (s._mood ? ', ' + esc(s._mood) : '') + '</small></span>' +
+          '<span class="tx"><b>' + mark(s.title, q) + '</b><small>' + esc(credit(s)) + (s._genre ? ', ' + esc(s._genre) : '') + '</small></span>' +
           '<button type="button" class="sp" data-sp="' + s.id + '" aria-label="Play ' + esc(s.title) + '" tabindex="-1">' + PLAY_ICON + '</button></li>';
       });
     }
