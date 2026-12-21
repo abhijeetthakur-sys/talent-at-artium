@@ -407,6 +407,108 @@
       x.track.style.setProperty('--dur', Math.round(setW / 40) + 's');   // about 40px a second
     });
   }
+  /* ---------- search: students, mentors, songs and what they said. Keyboard first; "/" opens it ---------- */
+  var sEl = $('#search'), sq = $('#sq'), sRes = $('#s-results'), sHint = $('#s-hint'), sActive = -1, sItems = [], sLast = null;
+  var norm = function (t) { return String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ' '); };   // punctuation becomes a space, one for one
+  var said = {};   // slug -> everything they said, for "search by what they said"
+  Object.keys(D.quotes).forEach(function (f) { (D.quotes[f] || []).forEach(function (q) { said[q.who] = (said[q.who] ? said[q.who] + ' ' : '') + q.text; }); });
+  D.people.forEach(function (p) { p._n = norm(p.name); p._t = norm([p.name, p.city, p.sings].join(' ')); p._q = norm(said[p.slug]); });
+  M.forEach(function (m) { m._n = norm(m.name + ' ' + m.first); m._t = norm([m.name, m.first, m.lane, m.gist].join(' ')); });
+  releases.forEach(function (s) { s._t = norm([s.title, s.lead].concat(s.singers || []).join(' ')); s._n = norm(s.title); });
+  stageRuns.forEach(function (r) { r._t = norm([r.a.name, r.e.city, (r.a.songs || []).join(' ')].join(' ')); r._n = norm((r.a.songs || []).join(' ')); });
+  function hit(words, t) { t = ' ' + t; return words.every(function (w) { return t.indexOf(' ' + w) >= 0; }); }   // each word must start a word: 'is' no longer matches 'Visakhapatnam'
+  function mark(text, words) {
+    var t = norm(text), w = words[0], i = w ? (' ' + t).indexOf(' ' + w) : -1;   // the word's start in t
+    if (i < 0 || t.length !== text.length) return esc(text);
+    return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + w.length)) + '</mark>' + esc(text.slice(i + w.length));
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function snippet(text, w) {
+    var i = norm(text).indexOf(w), a = Math.max(0, i - 36), b = Math.min(text.length, i + 60);
+    var out = text.slice(a, b); if (a) out = out.replace(/^\S*\s+/, ''); if (b < text.length) out = out.replace(/\s+\S*$/, '');
+    return (a ? '…' : '') + out.trim() + (b < text.length ? '…' : '');
+  }
+  function row(kind, o) {
+    var i = sItems.length; sItems.push(Object.assign({ kind: kind }, o));
+    return '<li class="s-item" role="option" id="sr-' + i + '" data-i="' + i + '"><span class="th">' + (o.thumb ? '<img alt="" src="' + esc(o.thumb) + '">' : '') + '</span>' +
+      '<span class="tx"><b>' + o.title + '</b><small>' + esc(o.sub || '') + '</small></span>' + (o.go ? '<span class="go" aria-hidden="true">' + o.go + '</span>' : '') + '</li>';
+  }
+  function runSearch() {
+    var words = norm(sq.value.trim()).split(/\s+/).filter(Boolean), html = '', first = words[0];
+    sItems = [];
+    if (!words.length) { sRes.innerHTML = ''; sq.setAttribute('aria-expanded', 'false'); setHint(); return; }
+    var ppl = D.people.filter(function (p) { return hit(words, p._t); })
+      .sort(function (a, b) { return (b._n.indexOf(first) === 0) - (a._n.indexOf(first) === 0) || a.name.localeCompare(b.name); });
+    var men = M.filter(function (m) { return hit(words, m._t); }).sort(function (a, b) { return (b._n.indexOf(first) === 0) - (a._n.indexOf(first) === 0); });
+    var perf = stageRuns.filter(function (r) { return hit(words, r._t); }), rel = releases.filter(function (s) { return hit(words, s._t); });
+    var quo = D.people.filter(function (p) { return p._q && hit(words, p._q) && !hit(words, p._t); });
+    if (ppl.length) {
+      html += '<li class="s-group" role="presentation">Students</li>';
+      ppl.slice(0, 6).forEach(function (p) { html += row('p', { p: p, title: mark(p.name, words), sub: detail(p), thumb: p.photo ? '../' + p.photo : '' }); });
+      if (ppl.length > 6) html += '<li class="s-group" role="presentation">and ' + (ppl.length - 6) + ' more. Keep typing to narrow it down.</li>';
+    }
+    if (men.length) {
+      html += '<li class="s-group" role="presentation">Mentors</li>';
+      men.forEach(function (m) { html += row('m', { m: m, title: mark(m.name, words), sub: m.lane, thumb: '../' + m.photo }); });
+    }
+    if (rel.length || perf.length) {
+      html += '<li class="s-group" role="presentation">On stage and on record</li>';
+      rel.slice(0, 4).forEach(function (s) { html += row('o', { href: '../originals/#' + s.id, avenue: 'originals', title: mark(s.title, words), sub: 'Artium Originals, ' + s.lead + ', ' + fmtMonth(s.date), thumb: '../' + (s.thumb || s.art), go: 'Originals' }); });
+      perf.slice(0, 4).forEach(function (r) { html += row('o', { href: UNMUTE_ARTIST + encodeURIComponent(r.a.slug), avenue: 'unmute', title: mark(r.a.name, words), sub: (r.past ? 'Sang at unMute ' : 'Singing at unMute ') + r.e.city + (r.a.songs && r.a.songs[0] ? ', ' + r.a.songs[0] : ''), thumb: '../' + r.p.photo, go: 'unMute' }); });
+    }
+    if (quo.length) {
+      html += '<li class="s-group" role="presentation">In their words</li>';
+      quo.slice(0, 4).forEach(function (p) { html += row('p', { p: p, title: esc(p.name), sub: '“' + snippet(said[p.slug], first) + '”', thumb: p.photo ? '../' + p.photo : '' }); });
+    }
+    sRes.innerHTML = html;
+    sq.setAttribute('aria-expanded', String(!!sItems.length));
+    setActive(sItems.length ? 0 : -1);
+    sHint.innerHTML = sItems.length ? '<kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close'
+      : 'Nothing for “' + esc(sq.value.trim()) + '”. Try a name, a city, or what they sing.';
+  }
+  function setHint() {
+    var sug = M.slice(0, 2).map(function (m) { return '<button type="button" data-q="' + esc(m.first) + '">' + esc(m.name) + '</button>'; }).join(' ');
+    sHint.innerHTML = 'Search by name, city or style. Try <button type="button" data-q="Hindustani">Hindustani</button>, <button type="button" data-q="Sydney">Sydney</button> or ' + sug + '.';
+  }
+  function setActive(i) {
+    sActive = i;
+    sRes.querySelectorAll('.s-item').forEach(function (n) { n.setAttribute('aria-selected', String(+n.dataset.i === i)); });
+    if (i >= 0) { sq.setAttribute('aria-activedescendant', 'sr-' + i); var n = $('#sr-' + i); if (n) n.scrollIntoView({ block: 'nearest' }); } else sq.removeAttribute('aria-activedescendant');
+  }
+  function openSearch() {
+    if (card.open) return;
+    sLast = document.activeElement; sq.value = ''; runSearch();
+    if (sEl.showModal) sEl.showModal(); else sEl.setAttribute('open', '');
+    sq.focus();
+  }
+  function closeSearch() { if (sEl.close) sEl.close(); else sEl.removeAttribute('open'); }
+  function choose(i) {
+    var it = sItems[i]; if (!it) return;
+    sLast = null; closeSearch();
+    if (window.TAA && TAA.count) TAA.count('search/' + it.kind);
+    if (it.kind === 'p') openPerson(it.p);
+    else if (it.kind === 'm') openMentor(it.m);
+    else { var a = el('a'); a.href = it.href; a.setAttribute('data-avenue-link', it.avenue); a.setAttribute('data-avenue-deep', ''); a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
+  }
+  sEl.addEventListener('close', function () { if (sLast && sLast.focus) sLast.focus(); });
+  $('#find').addEventListener('click', openSearch);
+  $('#s-close').addEventListener('click', closeSearch);
+  sEl.addEventListener('click', function (e) {
+    if (e.target === sEl) { closeSearch(); return; }
+    var qb = e.target.closest('[data-q]'); if (qb) { sq.value = qb.dataset.q; runSearch(); sq.focus(); return; }
+    var item = e.target.closest('.s-item'); if (item) choose(+item.dataset.i);
+  });
+  sRes.addEventListener('pointermove', function (e) { var n = e.target.closest('.s-item'); if (n && +n.dataset.i !== sActive) setActive(+n.dataset.i); });
+  sq.addEventListener('input', runSearch);
+  sq.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (sItems.length) setActive((sActive + 1) % sItems.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (sItems.length) setActive((sActive - 1 + sItems.length) % sItems.length); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (sActive >= 0) choose(sActive); }
+  });
+  addEventListener('keydown', function (e) {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !sEl.open && !card.open && !/input|textarea|select/i.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); openSearch(); }
+  });
+
   /* a link like atdp/#mentor-rachel (from unMute or Originals) opens that mentor's card; atdp/#p-ian-daniel opens a person's */
   (function () {
     var h = (location.hash || '').match(/^#(mentor|p)-([a-z0-9-]+)$/i);

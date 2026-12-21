@@ -30,6 +30,7 @@
     <a class="quiet" href="#room">The sessions</a>
     <a class="quiet" href="#watch">On stage</a>
     <a class="quiet" href="#words">Their words</a>
+    <button class="find" id="find" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Search</span></button>
     <a class="taa-entry" href="../" aria-haspopup="dialog" data-taa-open><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span>Talent at Artium</a>
   </nav>
 </header>
@@ -173,6 +174,18 @@
   <p>Artium Academy</p>
   <p class="foot-links"><a href="https://artium-stage.vercel.app/#newsletters" data-avenue-link="stage" data-avenue-deep>Inner Room Sessions</a> <a href="https://artiumunmute.vercel.app/" data-avenue-link="unmute">unMute</a> <a href="../originals/" data-avenue-link="originals">Artium Originals</a></p>
 </footer>
+
+<dialog class="search" id="search" aria-label="Search the programme">
+  <div class="s-sheet">
+    <div class="s-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="sq" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="s-results" placeholder="Search students, mentors and songs" autocomplete="off" spellcheck="false">
+      <button type="button" class="s-close" id="s-close">Close</button>
+    </div>
+    <ul class="s-results" id="s-results" role="listbox" aria-label="Results"></ul>
+    <p class="s-hint" id="s-hint"></p>
+  </div>
+</dialog>
 
 <dialog class="mentor-card" id="mentor-card" aria-labelledby="mc-name">
   <button type="button" class="mc-close" id="mc-close" aria-label="Close">&times;</button>
