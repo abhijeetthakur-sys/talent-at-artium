@@ -48,6 +48,7 @@ window.ATDP_PROGRAMME = {
     { month: 'May', year: 2026, with: ['sidhi', 'jd', 'rachel'], line: 'Pitch that doesn’t drift, tempo you can count, and how a note begins.' },
     { month: 'June', year: 2026, with: ['sidhi', 'rachel', 'jd'], line: 'Breath and phrasing, vibrato, and learning to watch a performance like a performer.' },
     { month: 'July', year: 2026, with: ['sidhi', 'rachel', 'jd'], line: 'Range, singing under adrenaline, and the essentials of recording.' },
-    { month: 'October', year: 2026, with: ['sidhi', 'rachel'], line: 'Speed and clarity, and giving a phrase its shape.' }
+    { month: 'October', year: 2026, with: ['sidhi', 'rachel'], line: 'Speed and clarity, and giving a phrase its shape.' },
+    { month: 'December', year: 2026, with: ['sidhi', 'rachel', 'jd'], line: 'Gamakas, listening across genres, and the habits of a daily riyaz.' }
   ]
 };
