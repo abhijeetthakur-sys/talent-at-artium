@@ -43,11 +43,12 @@ function wanted() {
   if (mode === 'night') return 'night';
   return a;
 }
+// the line above the title: the time of day, said plainly
 const HELLO = {
-  morning: 'Good morning. ATDP, unMute, Originals and The Stage, under one roof. Step into any room.',
-  afternoon: 'Good afternoon. ATDP, unMute, Originals and The Stage, under one roof. Step into any room.',
-  evening: 'Good evening. ATDP, unMute, Originals and The Stage, under one roof. The signs are coming on.',
-  night: 'ATDP, unMute, Originals and The Stage, under one roof. The signs are on: step into any room.'
+  morning: 'Good morning · Every room is open',
+  afternoon: 'Good afternoon · Every room is open',
+  evening: 'Good evening · The signs are coming on',
+  night: 'Good evening · The signs are on'
 };
 function setPhase(p) {
   if (p === phase) return;
@@ -117,6 +118,13 @@ function buildOutside() {
   roof.style.setProperty('--c', '#FFD9A8');
   $('#signs').appendChild(roof);
   signs.roof = roof;
+  // the TALENT sign is the way to know who we are: it opens the about card
+  roof.setAttribute('role', 'button'); roof.tabIndex = 0; roof.setAttribute('aria-label', 'About Talent at Artium');
+  roof.addEventListener('click', () => { if (!dragged) openAbout(); });
+  roof.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAbout(); } });
+  const roofTip = (on) => { roof.classList.toggle('hot', on); if (!on || !matchMedia('(hover: hover)').matches) { tip.classList.remove('on'); return; } showTip(roof.getBoundingClientRect(), '<em>Artium Academy</em><b>Talent at Artium</b><span>Who we are, and what happens in each room.</span>'); };
+  roof.addEventListener('pointerenter', () => roofTip(true)); roof.addEventListener('pointerleave', () => roofTip(false));
+  roof.addEventListener('focus', () => roofTip(true)); roof.addEventListener('blur', () => roofTip(false));
   ORDER.forEach((k) => {
     const { sign: sg, window: wb } = OUTSIDE.rooms[k];
     const g = document.createElement('div');
@@ -154,9 +162,15 @@ function hot(k, on, from) {
   document.querySelector(`#rooms [data-room="${k}"]`).classList.toggle('hot', on);
   if (!on || !matchMedia('(hover: hover)').matches) { tip.classList.remove('on'); return; }
   const r = signs[k].getBoundingClientRect();
-  tip.innerHTML = `<em>${esc(A(k).verb)} · ${esc(A(k).name)}</em>${esc(ROOMS[k].name)}. Step inside`;
-  tip.style.left = clamp(r.left + r.width / 2, 120, innerWidth - 120) + 'px';
-  tip.style.top = Math.max(60, r.top - 58) + 'px';
+  showTip(r, `<em>${esc(A(k).verb)} · ${esc(A(k).name)}</em><b>${esc(ROOMS[k].name)}</b><span>${esc(A(k).line)}</span>`);
+}
+// the descriptor: what the room is, in a line, above whatever is hovered (it flips below near the top)
+function showTip(r, html) {
+  tip.innerHTML = html;
+  tip.style.left = clamp(r.left + r.width / 2, 160, innerWidth - 160) + 'px';
+  const below = r.top < 190;
+  tip.classList.toggle('below', below);
+  tip.style.top = (below ? r.bottom + 12 : r.top - 12) + 'px';
   tip.classList.add('on');
 }
 function ignite() {
@@ -178,6 +192,32 @@ function ignite() {
     buzz();
   }, 9000 + Math.random() * 12000);
 })();
+
+/* ---------------- about: the card behind the TALENT sign ---------------- */
+const about = $('#about');
+$('#about-rooms').innerHTML = ORDER.map((k) => `<li style="--c:${A(k).color}"><button type="button" data-go="${k}"><i></i><span class="v">${esc(A(k).verb)}</span><span class="n">${esc(A(k).name)}<small>${esc(ROOMS[k].name)}</small></span><span class="l">${esc(A(k).line)}</span></button></li>`).join('');
+let aboutFrom = null;
+function openAbout() {
+  if (!about.hidden) return;
+  aboutFrom = document.activeElement; tip.classList.remove('on');
+  about.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => about.classList.add('on')));
+  setTimeout(() => $('#about-x').focus({ preventScroll: true }), 80);
+  count('building/about');
+}
+function closeAbout(then) {
+  if (about.hidden) return;
+  about.classList.remove('on');
+  setTimeout(() => { about.hidden = true; if (typeof then === 'function') then(); else if (aboutFrom && aboutFrom.focus) aboutFrom.focus(); }, reduce ? 0 : 420);
+}
+$('#about-x').addEventListener('click', closeAbout);
+$('#about-go').addEventListener('click', closeAbout);
+about.addEventListener('click', (e) => { if (e.target === about) closeAbout(); });
+about.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAbout();
+  if (e.key === 'Tab') { const f = [...about.querySelectorAll('button')], i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+});
+about.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => { const k = b.dataset.go; closeAbout(() => enter(k, e)); }));
 
 /* ---------------- fitting the 1600 x 900 stage to the screen ---------------- */
 let s = 1, tx = 0, ty = 0, pan = null, mx = 0, my = 0, px = 0, py = 0;

@@ -31,12 +31,24 @@
   </div>
 
   <div class="intro">
-    <p class="kicker"><img src="../img/brand/artium-crest.svg" alt="">The Talent building</p>
+    <p class="kicker"><img src="../img/brand/artium-crest.svg" alt=""><span id="hello">Artium Academy</span></p>
     <h1>Talent at Artium</h1>
-    <p id="hello">Four rooms under one roof. Step into any of them.</p>
+    <p class="lead">Where Artium’s most promising voices train, take the stage, record their own songs and see their story told.</p>
   </div>
 
   <p class="tip" id="tip" aria-hidden="true"></p>
+
+  <!-- the TALENT sign on the roof opens this: who we are, in one card -->
+  <div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="about-t" hidden>
+    <div class="about-card">
+      <button class="about-x" id="about-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <p class="about-k"><img src="../img/brand/artium-crest.svg" alt="">Artium Academy</p>
+      <h2 id="about-t">Talent at Artium</h2>
+      <p class="about-lead">Artium’s Talent Development team looks out for learners with something special, and gives them somewhere to take it: mentors to train with, a stage to sing on, a label to release their music, and a newsletter that tells the story.</p>
+      <ol class="about-rooms" id="about-rooms"></ol>
+      <button class="about-go" id="about-go" type="button">Step into a room</button>
+    </div>
+  </div>
 
   <nav class="dock" id="dock" aria-label="Rooms">
     <div class="rooms" id="rooms"></div>

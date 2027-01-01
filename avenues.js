@@ -43,13 +43,13 @@
   var AVENUES = [
     { key: 'talent',    name: 'Talent at Artium', verb: 'Start here', line: 'The Talent building: every avenue under one roof.',            url: BASE + 'building/',                                   color: '#F4ECDF', ink: '#170C14',
       ground: '#050306', logo: BASE + 'img/brand/artium-crest.svg', logoSize: 'height:min(26vh,190px)', label: 'Talent at Artium' },
-    { key: 'atdp',      name: 'ATDP',             verb: 'Train',      line: 'Invitation-only grooming for Artium’s most promising learners.', url: BASE + 'atdp/',                        color: '#E8A33D', ink: '#170C14',
+    { key: 'atdp',      name: 'ATDP',             verb: 'Train',      line: 'Invitation-only grooming for Artium’s most promising learners.', room: 'the practice rooms', url: BASE + 'atdp/',                        color: '#E8A33D', ink: '#170C14',
       ground: '#170C14', logo: BASE + 'img/brand/atdp-mark.png', logoSize: 'width:min(62vw,420px)', label: 'Artium Talent Programme' },
-    { key: 'unmute',    name: 'unMute',           verb: 'Perform',    line: 'One evening, one city, Artium’s learners on a real stage.',  url: 'https://artiumunmute.vercel.app/',    color: '#E00073', ink: '#FFFFFF',
+    { key: 'unmute',    name: 'unMute',           verb: 'Perform',    line: 'One evening, one city, Artium’s learners on a real stage.',  room: 'the live room', url: 'https://artiumunmute.vercel.app/',    color: '#E00073', ink: '#FFFFFF',
       ground: '#16120F', svg: UNMUTE_SVG, logoSize: 'width:min(84vw,760px)', label: 'artium unMute' },
-    { key: 'originals', name: 'Originals',        verb: 'Release',    line: 'Artium’s own label. Real releases, on every platform.',       url: BASE + 'originals/',                   color: '#4C6FFF', ink: '#FFFFFF',
+    { key: 'originals', name: 'Originals',        verb: 'Release',    line: 'Artium’s own label. Real releases, on every platform.',       room: 'the recording studio', url: BASE + 'originals/',                   color: '#4C6FFF', ink: '#FFFFFF',
       ground: '#170C14', logo: BASE + 'img/brand/originals-logo-white.png', logoSize: 'width:min(72vw,520px)', label: 'Artium Originals' },
-    { key: 'stage',     name: 'The Stage',        verb: 'Read',       line: 'The stories behind every session, show and release.',          url: 'https://artium-stage.vercel.app/',    color: '#9B82F4', ink: '#170C14' }
+    { key: 'stage',     name: 'The Stage',        verb: 'Read',       line: 'The stories behind every session, show and release.',          room: 'the newsletter room', url: 'https://artium-stage.vercel.app/',    color: '#9B82F4', ink: '#170C14' }
   ];
   var byKey = {};
   AVENUES.forEach(function (a) { byKey[a.key] = a; });
@@ -240,6 +240,13 @@
     '.out:focus-visible{outline:2px solid #F4ECDF;outline-offset:3px}' +
     '.out svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}' +
     '@media print{.corner,.out{display:none}}' +
+    '.back{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px clamp(20px,4vw,56px) 0}' +
+    '.bk{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;border:1px solid rgba(244,236,223,.16);text-decoration:none;transition:background .3s,border-color .3s,transform .35s cubic-bezier(.2,.75,.15,1)}' +
+    '.bk:hover,.bk:focus-visible{background:rgba(244,236,223,.07);border-color:rgba(244,236,223,.42);transform:translateY(-2px);outline:none}' +
+    '.bk svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85}' +
+    '.bk b{display:block;font-weight:700;font-size:clamp(15px,1.3vw,18px)}.bk b::first-letter{text-transform:uppercase}' +
+    '.bk small{display:block;font-size:12.5px;opacity:.62;margin-top:3px}' +
+    '@media (max-width:640px){.back{grid-template-columns:1fr;gap:8px}.bk{padding:12px 14px}}' +
     '.dots{display:flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;display:block}' +
     '.menu{position:fixed;inset:0;z-index:2147483640;background:#170C14;color:#F4ECDF;font-family:' + DISPLAY + ';display:flex;flex-direction:column;' +
       'clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s .7s;cursor:auto}' +
@@ -274,16 +281,25 @@
     var corner = (me && me.getAttribute('data-corner')) || 'bl';
     var pillMode = (me && me.getAttribute('data-pill')) || 'on';
     var showPill = pillMode !== 'off';
-    var outAt = (me && me.getAttribute('data-outside-at')) || 'bl';
-    var showOut = current !== 'talent' && ((me && me.getAttribute('data-outside')) || 'on') !== 'off';
+    // one way home everywhere: the Talent at Artium entry (a site's own header button, or this pill), whose menu
+    // leads back into this avenue's room or out to the building. There is no separate Outside button any more.
+    var outAt = me && me.getAttribute('data-outside-at');
+    if (outAt && (me.getAttribute('data-outside') || 'on') !== 'off' && !showPill) { showPill = true; corner = outAt; }
+    var showOut = false;
     var OUT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l-6 6 6 6"/><path d="M4 12h9"/><path d="M15 20V9.5l3.5-3 3.5 3V20"/></svg>';
     var dots = AVENUES.filter(function (a) { return a.key !== 'talent' && listed(a); }).map(function (a) { return '<i style="background:' + a.color + '"></i>'; }).join('');
-    var rows = AVENUES.filter(listed).map(function (a, i) {
+    var rows = AVENUES.filter(function (a) { return listed(a) && !(a.key === 'talent' && current !== 'talent' && byKey[current] && byKey[current].room); }).map(function (a, i) {   // the building is already the way back, above
       return '<li style="transition-delay:' + (0.18 + i * 0.05) + 's"><a class="row" href="' + a.url + '" data-k="' + a.key + '" style="--c:' + a.color + ';--ink:' + a.ink + '">' +
         '<span class="verb">' + a.verb + '</span>' +
         '<span class="name">' + a.name + (a.key === current ? '<span class="here">You’re here</span>' : '') + '</span>' +
         '<span class="line">' + a.line + '</span></a></li>';
     }).join('');
+    var here = byKey[current], BUILDING = byKey.talent.url;
+    var DOOR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M4 21h16"/><circle cx="14.5" cy="12.5" r=".9" fill="currentColor"/></svg>';
+    var BLDG_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/></svg>';
+    var backHtml = here && here.room && current !== 'talent' ? '<div class="back">' +
+      '<a class="bk" href="' + BUILDING + '#' + current + '" data-room="' + current + '">' + DOOR_SVG + '<span><b>Back to ' + here.room + '</b><small>Inside the Talent building</small></span></a>' +
+      '<a class="bk" href="' + BUILDING + '?from=' + current + '" data-k="talent">' + BLDG_SVG + '<span><b>Out to the building</b><small>Every room, from outside</small></span></a></div>' : '';
     var pillHtml = showPill ? '<button class="pill ' + corner + (pillMode === 'mobile' ? ' m' : '') + '" aria-haspopup="dialog" aria-label="Open Talent at Artium menu"><span class="dots">' + dots + '</span>Talent at Artium</button>' : '';
     var outHtml = showOut ? '<a class="out" href="' + byKey.talent.url + '?from=' + current + '" data-k="talent" aria-label="Outside, back to the Talent building">' + OUT_SVG + 'Outside</a>' : '';
     // the Outside button sits bottom left (or data-outside-at); a pill in the same corner joins it there
@@ -291,12 +307,15 @@
     root.innerHTML = '<style>' + CSS + '</style>' + cornerHtml +
       '<div class="menu" role="dialog" aria-modal="true" aria-label="Talent at Artium" aria-hidden="true">' +
         '<div class="top"><a class="home" href="' + byKey.talent.url + '" data-k="talent"><img src="' + byKey.talent.logo + '" alt="">Talent at Artium</a><button class="x">Close</button></div>' +
-        '<ul>' + rows + '</ul></div>';
+        backHtml + '<ul>' + rows + '</ul></div>';
     document.body.appendChild(host);
     menu = root.querySelector('.menu');
     pill = root.querySelector('.pill');
     if (pill) { pill.addEventListener('click', open); document.documentElement.classList.add('taa-pill'); }
     root.querySelector('.x').addEventListener('click', close);
+    root.querySelectorAll('[data-room]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); go('talent', e, el.href); });
+    });
     root.querySelectorAll('[data-k]').forEach(function (el) {
       el.addEventListener('click', function (e) { e.preventDefault(); go(el.getAttribute('data-k'), e); });
     });
