@@ -138,6 +138,8 @@ body.playing .fc-play{background:var(--wave);color:#fff}
 .everyone small{display:block;margin-top:2px;font-size:12.5px;color:var(--ivory-3)}
 
 /* ---------- the collection ---------- */
+/* the heading sticks only while covers are under it (.coll-in ends with the field), then leaves with them */
+.coll-in{position:relative}
 .collection{position:relative;padding:clamp(40px,8vh,90px) 0 clamp(60px,10vh,120px);border-top:1px solid var(--hair)}
 .coll-head{position:sticky;top:0;z-index:15;padding:16px var(--pad) 10px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px 28px;
   background:linear-gradient(var(--ground) 72%,rgba(14,8,12,0))}
@@ -318,6 +320,8 @@ body.paused .eq i{animation-play-state:paused}
 @media (max-width:760px){
   .find span{display:none}
   .taa-entry{font-size:14px}
+  .taa-menu .lbl{display:none}
+  .bar nav.out{gap:14px}
   .stage{--fc:min(68vw,40svh);min-height:0;height:calc(max(84px,11svh) + var(--fc) + 380px)}
   body.has-dock .scrim{background:linear-gradient(rgba(14,8,12,.82),rgba(14,8,12,.6) 50%,var(--ground))}
   .cloud{perspective-origin:50% 30%;-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.85) 40%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.2) 100%);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.85) 40%,rgba(0,0,0,.25) 62%,rgba(0,0,0,.2) 100%)}

@@ -45,14 +45,13 @@ SONGS.forEach((s) => {
 const stage = $('#stage');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('no context');
 } catch (e) {
   document.body.classList.add('flat');   // no WebGL: the list is the page
   renderer = null;
 }
 
-const PAPER = new THREE.Color('#ECE8E2');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 camera.position.set(0, 0.25, 7.2);
@@ -72,7 +71,7 @@ if (renderer) {
   stage.appendChild(renderer.domElement);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio(), 0.02).texture;
-  scene.background = PAPER.clone();
+  renderer.setClearColor(0x000000, 0);   // the room itself (dark, one warm pool of light) is drawn in CSS behind the canvas
 
   // one soft key light from the front left, high: every record leaves a soft round shadow behind it
   const key = new THREE.DirectionalLight(0xfff6ec, 2.0);
@@ -83,8 +82,10 @@ if (renderer) {
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 25 });
   key.shadow.radius = 10; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
   scene.add(key, key.target);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d2c8, 0.55));
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  scene.add(new THREE.HemisphereLight(0xfff1e6, 0x2a2220, 0.45));
+  // a warm light from behind and above: it finds the records' edges and the sleeves' top corners against the dark
+  const rim = new THREE.DirectionalLight(0xffd9b8, 1.4); rim.position.set(2.5, 5, -6); scene.add(rim);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShadowMaterial({ opacity: 0.38 }));
   wall.position.z = -3.2; wall.receiveShadow = true;
   scene.add(wall);
 }
@@ -203,11 +204,11 @@ function makeRecord(s, i) {
 /* ---------- sleeves: the cover, always whole, on a thin card ---------- */
 let sleeveGeo, sleeveSide;
 function makeSleeve(s, i) {
-  if (!sleeveGeo) { sleeveGeo = new RoundedBoxGeometry(2.05, 2.05, 0.05, 2, 0.012); sleeveSide = new THREE.MeshStandardMaterial({ color: 0xf2efea, roughness: 0.8 }); }
+  if (!sleeveGeo) { sleeveGeo = new RoundedBoxGeometry(2.05, 2.05, 0.05, 2, 0.012); sleeveSide = new THREE.MeshStandardMaterial({ color: 0x221c1c, roughness: 0.72 }); /* printed card: thin dark edges, as a real sleeve's */ }
   // RoundedBoxGeometry has one material group: a plain card, with the cover as a separate face on top
   const card = new THREE.Mesh(sleeveGeo, sleeveSide);
   card.castShadow = card.receiveShadow = true;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ color: new THREE.Color(s._glow), roughness: 0.55 }));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 2.04), new THREE.MeshStandardMaterial({ color: new THREE.Color(s._glow), roughness: 0.55 }));
   face.position.z = 0.0262; face.receiveShadow = true;
   const g = new THREE.Group(); g.add(card, face);
   g.userData = { i, face, art: null };
@@ -293,7 +294,7 @@ function makeDeck() {
   const chrome = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 1, roughness: 0.12, envMapIntensity: 1.1 });
   const black = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.55, roughness: 0.38 });
   const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.9 });
-  const felt = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.97 });
+  const felt = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 1, envMapIntensity: 0.2 });
   const cyl = (r, hgt, mat, x, y, z, seg = 48) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hgt, seg), mat); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
 
   // contact shadow: the deck stands on something
@@ -362,7 +363,8 @@ if (renderer) {
 /* =====================================================================
    LAYOUT AND MOTION: one continuous position along the shelf
    ===================================================================== */
-let deckY = 0, view = 'records', vmix = 0, pos = 0, target = 0, cur = -1, W = 1, H = 1, halfW = 1, halfH = 1, phone = false;
+const DECK = {};
+let pm = 0, view = 'records', vmix = 0, pos = 0, target = 0, cur = -1, W = 1, H = 1, halfW = 1, halfH = 1, phone = false;
 function resize() {
   if (!renderer) return;
   W = stage.clientWidth; H = stage.clientHeight; phone = W < 720;
@@ -371,31 +373,48 @@ function resize() {
   camera.fov = phone ? 40 : 28;
   camera.updateProjectionMatrix();
   halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z; halfW = halfH * camera.aspect;
-  // the turntable sits low, just right of centre, tipped towards you so its platter and arm show
-  deck.position.set(phone ? 0 : halfW * 0.26, phone ? -halfH * 0.3 : -halfH * 0.54, 1.2);
-  deckY = deck.position.y;
-  deck.rotation.set(-1.08, 0, 0.1);
-  deck.scale.setScalar(phone ? 0.3 : Math.min(0.42, halfW / 6.4));
+  // at rest it sits low, right of centre, tipped towards you; playing, it comes forward into the light
+  DECK.rest = { p: new THREE.Vector3(phone ? 0 : halfW * 0.3, phone ? -halfH * 0.3 : -halfH * 0.56, 1.2), rx: -1.08, rz: 0.1, s: phone ? 0.3 : Math.min(0.4, halfW / 6.6) };
+  DECK.hero = { p: new THREE.Vector3(phone ? 0 : halfW * 0.2, phone ? halfH * 0.2 : -halfH * 0.16, phone ? 1.0 : 1.4), rx: -0.88, rz: phone ? 0 : 0.06, s: phone ? 0.4 : Math.min(0.56, halfW / 5) };
 }
-const tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
-function placeRecord(o, d) {
-  const a = Math.abs(d), f = Math.min(1, a), sg = d < 0 ? -1 : 1;
-  // the record in front, big and central; the next ones climb away to the right, the ones
-  // already passed sink back behind it (never over the title)
-  const X0 = phone ? 0 : halfW * 0.02, Y0 = phone ? 0.5 : 0.4, sc = phone ? 0.74 : 1.08;
-  const x = d < 0 ? d * 0.42 : d * 1.45 + f * 0.45;
+const tmpE = new THREE.Euler(0, 0, 0, 'YXZ'), tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
+const slotA = new THREE.Object3D(), slotB = new THREE.Object3D();
+/* Records view: each release is its sleeve with the record slid half out to the right. The one in
+   front is big and central, with its record further out; the next ones climb away to the right;
+   the passed ones sink back behind it (never over the title). */
+function placePackage(o, d) {
+  const a = Math.abs(d), f = Math.min(1, a);
+  const X0 = phone ? -0.42 : halfW * 0.02 - 0.35, Y0 = phone ? 0.5 : 0.38, sc = phone ? 0.6 : 0.9;
+  const x = d < 0 ? d * 0.42 : d * 1.55 + f * 0.75;
   o.position.set(X0 + x * sc, Y0 + (d < 0 ? d * 0.12 : d * 0.5 - a * a * 0.02) * sc, d < 0 ? d * 2.6 : -a * 1.15);
   tmpE.set(0.2 + f * 0.1, -0.42 - d * 0.05, 0.02);
   o.quaternion.setFromEuler(tmpE);
   o.scale.setScalar(sc);
 }
-function placeSleeve(o, d) {
+// Sleeves view: the same shelf as a stack of whole covers
+function placeStack(o, d) {
   const a = Math.abs(d), f = Math.min(1, a), sg = d < 0 ? -1 : 1;
   const X0 = phone ? 0 : halfW * 0.16, Y0 = phone ? -0.1 : 0, sc = phone ? 0.7 : 0.82;
   o.position.set(X0, Y0 + (-d * 0.2 - sg * f * 1.25) * sc, -a * 0.06 + (1 - f) * 0.7);
   tmpE.set(-0.3 - f * 0.95, 0, 0);
   o.quaternion.setFromEuler(tmpE);
   o.scale.setScalar(sc);
+}
+// one release: sleeve and record together, blended between the two views; while a record plays the shelf steps back
+function placeRelease(i, d, rec, sl) {
+  placePackage(slotA, d); placeStack(slotB, d);
+  const e = vmix * vmix * (3 - 2 * vmix);
+  sl.position.lerpVectors(slotA.position, slotB.position, e);
+  sl.quaternion.slerpQuaternions(slotA.quaternion, slotB.quaternion, e);
+  sl.scale.lerpVectors(slotA.scale, slotB.scale, e);
+  const h = pm * pm * (3 - 2 * pm);
+  if (h > 0.001) sl.position.add(tmpV.set(phone ? halfW * 2.6 : halfW * 1.05, phone ? halfH * 0.3 : 0.5, phone ? -3 : -4.6).multiplyScalar(h));
+  // the record: half out of its sleeve (more for the one in front), sliding home as the view turns to Sleeves
+  const out = (1.38 - 0.62 * Math.min(1, Math.abs(d))) * (1 - e);
+  rec.visible = rec.visible && out > 0.03;
+  if (!rec.visible) return;
+  rec.quaternion.copy(sl.quaternion); rec.scale.copy(sl.scale);
+  rec.position.copy(sl.position).add(tmpV.set(out * sl.scale.x, 0, 0).applyQuaternion(sl.quaternion));
 }
 
 let flying = null, playing = -1, isPlaying = false;
@@ -417,22 +436,22 @@ function frame(now) {
   $('#thumb').style.transform = `translateY(${((pos / Math.max(1, N - 1)) * ($('#rail').clientHeight - 18)).toFixed(1)}px)`;
   if (!renderer) return;
   vmix += ((view === 'sleeves' ? 1 : 0) - vmix) * (reduce ? 1 : 0.12);
+  // the playing moment: while the record on the turntable is the one in front, the deck comes forward and the shelf steps back
+  const hero = playing >= 0 && view === 'records' && Math.round(target) === playing ? 1 : 0;
+  pm += (hero - pm) * (reduce ? 1 : 0.045);
+  document.body.classList.toggle('hero', hero === 1);
   const lo = Math.floor(pos - 6), hi = Math.ceil(pos + 6);
   for (let i = 0; i < N; i++) {
     const rec = shelf[i], sl = sleeves[i], near = i >= lo && i <= hi;
     const d = i - pos;
-    rec.visible = near && vmix < 0.98 && flying !== i && d > -2.5;
-    sl.visible = near && vmix > 0.02;
+    sl.visible = near && (d > -2.5 || vmix > 0.02);
+    rec.visible = sl.visible && vmix < 0.98 && flying !== i && i !== playing;   // a record on the turntable has left its sleeve
+    if (!sl.visible) continue;
+    placeRelease(i, d, rec, sl);
+    setCover(sl, SONGS[i], Math.abs(d) < 1.2);
     if (rec.visible) {
-      placeRecord(rec, d);
-      if (vmix > 0) { rec.position.y -= vmix * 3; rec.scale.multiplyScalar(1 - vmix * 0.5); }
       if (!reduce) rec.userData.spin.rotation.z -= Math.abs(d) < 0.5 ? 0.004 : 0.0015;
       setLabel(rec, SONGS[i], Math.abs(d) < 1.2);
-    }
-    if (sl.visible) {
-      placeSleeve(sl, d);
-      if (vmix < 1) { sl.position.y += (1 - vmix) * 3; }
-      setCover(sl, SONGS[i], Math.abs(d) < 1.2);
     }
   }
   // the turntable: the arm swings in when a record is on, the record turns at 33 1/3
@@ -447,12 +466,15 @@ function frame(now) {
   armLift += (liftTo - armLift) * (reduce ? 1 : Math.min(1, dt * (liftTo ? 6 : 2.2)));
   arm.rotation.z = armAng + Math.PI / 2;
   arm.position.z = armLift;
-  deck.position.y = deckY - vmix * halfH * 1.2;   // the sleeves need the room: the turntable steps down out of view
+  const h = pm * pm * (3 - 2 * pm);
+  deck.position.lerpVectors(DECK.rest.p, DECK.hero.p, h);
+  deck.position.y -= vmix * halfH * 1.2;   // the sleeves need the room: the turntable steps down out of view
+  deck.rotation.set(DECK.rest.rx + (DECK.hero.rx - DECK.rest.rx) * h, 0, DECK.rest.rz + (DECK.hero.rz - DECK.rest.rz) * h);
+  deck.scale.setScalar(DECK.rest.s + (DECK.hero.s - DECK.rest.s) * h);
+  if (player && !player.hidden && SONGS[playing] && SONGS[playing].yt) $('#p-prog').style.transform = `scaleX(${progress().toFixed(4)})`;
   if (isPlaying && deckRecord.children[0] && !reduce) deckRecord.children[0].userData.spin.rotation.z -= 0.058;
-  scene.background.lerp(tint, 0.03);
   renderer.render(scene, camera);
 }
-const tint = PAPER.clone();
 
 /* =====================================================================
    THE RECORD IN FRONT
@@ -467,7 +489,6 @@ function show(i) {
   $('#plats').innerHTML = PLATS.filter((p) => s[p[0]]).map((p) => `<a href="${esc(s[p[0]])}" target="_blank" rel="noopener">${p[1]}</a>`).join('') +
     `<a class="more" href="../#${esc(s.id)}">About the song</a>`;
   document.documentElement.style.setProperty('--glow', s._glow);
-  tint.copy(PAPER).lerp(new THREE.Color(s._glow), 0.07);
   $('#railtag').textContent = s.genre + ' · ' + s.language;
   $('#prev').disabled = i === 0; $('#next').disabled = i === N - 1;
   stage.setAttribute('aria-label', `${s.title}, by ${by(s)}. Record ${''}on the shelf: use the arrow keys for the next one, Enter to play`);
@@ -512,7 +533,7 @@ function pick(x, y) {
   const r = stage.getBoundingClientRect();
   ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const list = (view === 'records' ? shelf : sleeves).filter((o) => o.visible);
+  const list = (view === 'records' ? shelf.concat(sleeves) : sleeves).filter((o) => o.visible);
   const hits = ray.intersectObjects(list, true);
   for (const h of hits) { let o = h.object; while (o && o.userData.i == null) o = o.parent; if (o) return o.userData.i; }
   return null;
@@ -574,9 +595,10 @@ function fly(i, done) {
   const f = makeRecord(SONGS[i], i); f.userData.label = null; setLabel(f, SONGS[i], true);
   f.userData.spin.rotation.z = src.userData.spin.rotation.z;
   scene.add(f); flying = i;
-  const t0 = performance.now(), D = 1000;
+  const t0 = performance.now(), D = 1300;
   (function step(now) {
     const t = clamp((now - t0) / D, 0, 1), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    deckRecord.updateMatrixWorld(); deckRecord.matrixWorld.decompose(p1, q1, s1);   // the deck is moving too: land where it is now
     f.position.lerpVectors(p0, p1, e); f.position.z += Math.sin(Math.PI * t) * 0.9;
     f.quaternion.slerpQuaternions(q0, q1, e);
     f.scale.lerpVectors(s0, s1, e);
@@ -628,7 +650,7 @@ function play(i) {
       const yv = document.getElementById('ytv'); if (yv) yv.hidden = true;
       player.classList.add('sp');
       const sp = $('#spv'); sp.hidden = false;
-      sp.innerHTML = `<iframe title="Spotify player: ${esc(s.title)}" src="https://open.spotify.com/embed/track/${spotifyId(s.spotify)}?utm_source=artium-originals" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+      sp.innerHTML = `<iframe title="Spotify player: ${esc(s.title)}" src="https://open.spotify.com/embed/track/${spotifyId(s.spotify)}?utm_source=artium-originals&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
       setPlaying(true);
     }
     syncPlay();
