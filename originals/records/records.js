@@ -367,7 +367,8 @@ const DECK = {};
 let pm = 0, view = 'records', vmix = 0, pos = 0, target = 0, cur = -1, W = 1, H = 1, halfW = 1, halfH = 1, phone = false;
 function resize() {
   if (!renderer) return;
-  W = stage.clientWidth; H = stage.clientHeight; phone = W < 720;
+  W = stage.clientWidth || innerWidth; H = stage.clientHeight || innerHeight; phone = W < 720;
+  if (W === resize.w && H === resize.h) return; resize.w = W; resize.h = H;
   renderer.setSize(W, H, false);
   camera.aspect = W / H;
   camera.fov = phone ? 40 : 28;
@@ -380,13 +381,14 @@ function resize() {
 const tmpE = new THREE.Euler(0, 0, 0, 'YXZ'), tmpV = new THREE.Vector3(), tmpQ = new THREE.Quaternion();
 const slotA = new THREE.Object3D(), slotB = new THREE.Object3D();
 /* Records view: each release is its sleeve with the record slid half out to the right. The one in
-   front is big and central, with its record further out; the next ones climb away to the right;
+   front is big and central, with its record half out; the next ones climb away to the right;
    the passed ones sink back behind it (never over the title). */
 function placePackage(o, d) {
   const a = Math.abs(d), f = Math.min(1, a);
   const X0 = phone ? -0.42 : halfW * 0.02 - 0.35, Y0 = phone ? 0.5 : 0.38, sc = phone ? 0.6 : 0.9;
-  const x = d < 0 ? d * 0.42 : d * 1.55 + f * 0.75;
-  o.position.set(X0 + x * sc, Y0 + (d < 0 ? d * 0.12 : d * 0.5 - a * a * 0.02) * sc, d < 0 ? d * 2.6 : -a * 1.15);
+  // the next ones stand further back into the room, not just further along
+  const x = d < 0 ? d * 0.42 : d * 1.9 + f * 0.7;
+  o.position.set(X0 + x * sc, Y0 + (d < 0 ? d * 0.12 : d * 0.42 - a * a * 0.015) * sc, d < 0 ? d * 2.6 : -a * 2.6);
   tmpE.set(0.2 + f * 0.1, -0.42 - d * 0.05, 0.02);
   o.quaternion.setFromEuler(tmpE);
   o.scale.setScalar(sc);
@@ -410,7 +412,7 @@ function placeRelease(i, d, rec, sl) {
   const h = pm * pm * (3 - 2 * pm);
   if (h > 0.001) sl.position.add(tmpV.set(phone ? halfW * 2.6 : halfW * 1.05, phone ? halfH * 0.3 : 0.5, phone ? -3 : -4.6).multiplyScalar(h));
   // the record: half out of its sleeve (more for the one in front), sliding home as the view turns to Sleeves
-  const out = (1.38 - 0.62 * Math.min(1, Math.abs(d))) * (1 - e);
+  const out = (1.02 - 0.4 * Math.min(1, Math.abs(d))) * (1 - e);   // the one in front: exactly half out
   rec.visible = rec.visible && out > 0.03;
   if (!rec.visible) return;
   rec.quaternion.copy(sl.quaternion); rec.scale.copy(sl.scale);
@@ -449,6 +451,8 @@ function frame(now) {
     if (!sl.visible) continue;
     placeRelease(i, d, rec, sl);
     setCover(sl, SONGS[i], Math.abs(d) < 1.2);
+    // distance: the further back a sleeve stands, the more it falls out of the light
+    const fm = sl.userData.face.material; if (fm.map) fm.color.setScalar(clamp(1 - Math.max(0, d) * 0.2 * (1 - vmix), 0.35, 1));
     if (rec.visible) {
       if (!reduce) rec.userData.spin.rotation.z -= Math.abs(d) < 0.5 ? 0.004 : 0.0015;
       setLabel(rec, SONGS[i], Math.abs(d) < 1.2);
@@ -714,6 +718,10 @@ const first = fromHash();
 pos = target = first == null ? 0 : first;
 addEventListener('hashchange', () => { const i = fromHash(); if (i != null && i !== cur) goTo(i); });
 addEventListener('resize', resize);
+// Safari can lay the page out after this runs (or settle its size later): watch the stage itself, so the
+// picture is never drawn for a box of the wrong shape (that squashes every record and the turntable)
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(stage);
+addEventListener('load', resize);
 resize();
 if (!renderer) { list.hidden = false; list.classList.add('on'); }
 requestAnimationFrame(frame);
