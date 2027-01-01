@@ -195,7 +195,6 @@ function ignite() {
 
 /* ---------------- about: the card behind the TALENT sign ---------------- */
 const about = $('#about');
-$('#about-rooms').innerHTML = ORDER.map((k) => `<li style="--c:${A(k).color}"><button type="button" data-go="${k}"><i></i><span class="v">${esc(A(k).verb)}</span><span class="n">${esc(A(k).name)}<small>${esc(ROOMS[k].name)}</small></span><span class="l">${esc(A(k).line)}</span></button></li>`).join('');
 let aboutFrom = null;
 function openAbout() {
   if (!about.hidden) return;
@@ -217,7 +216,6 @@ about.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') { const f = [...about.querySelectorAll('button')], i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
 });
-about.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', (e) => { const k = b.dataset.go; closeAbout(() => enter(k, e)); }));
 
 /* ---------------- fitting the 1600 x 900 stage to the screen ---------------- */
 let s = 1, tx = 0, ty = 0, pan = null, mx = 0, my = 0, px = 0, py = 0;
