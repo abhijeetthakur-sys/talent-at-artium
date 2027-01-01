@@ -42,19 +42,14 @@ export const ORDER = ['atdp', 'unmute', 'originals', 'stage'];
 
 /* ---------------- inside each room ----------------
    sign: the blank board on the back wall, where the neon logo goes.
-   wall: where the room's ways in are lettered on the wall, under the sign (x, y, w, h).
-   In brick rooms they are painted on, and take the brick's texture and light; `glass`
-   letters them in white vinyl on glass instead (the studio's booth window).
-   infront: shapes from the room photo that stand in front of a frame (the
-   microphones in the practice and live rooms), redrawn over the lettering.
+   infront (optional): shapes cut from the room photo and redrawn on top of anything
+   placed on the wall (none are needed now).
    `go` in an option is a path inside that avenue's site; leave it out for its home. */
 export const ROOMS = {
   atdp: {
     name: 'The practice rooms',
     photo: 'img/room-atdp.jpg',
     sign: [[656, 177], [944, 177], [944, 266], [656, 266]],
-    wall: { x: 540, y: 290, w: 520, h: 140 },
-    infront: [[[722, 428], [730, 424], [738, 426], [742, 434], [739, 442], [722, 456], [712, 466], [708, 490], [706, 520], [694, 520], [697, 480], [700, 462], [712, 448]]],
     options: [
       { label: 'Enter ATDP', sub: 'The programme, its learners and mentors' },
       { label: 'Meet the mentors', sub: 'Who guides the sessions', go: '#path' },
@@ -66,8 +61,6 @@ export const ROOMS = {
     name: 'The live room',
     photo: 'img/room-unmute.jpg',
     sign: [[672, 183], [929, 183], [929, 260], [672, 260]],
-    wall: { x: 550, y: 288, w: 500, h: 165 },
-    infront: [[[796, 389], [804, 389], [804, 410], [802.5, 410], [802.5, 520], [797, 520], [797, 410], [796, 410]], [[789, 468], [794, 468], [794, 520], [789, 520]]],
     search: 'unmute',
     options: [
       { label: 'Enter unMute', sub: 'Every show, every city' },
@@ -80,7 +73,6 @@ export const ROOMS = {
     name: 'The recording studio',
     photo: 'img/room-originals.jpg',
     sign: [[658, 150], [943, 150], [943, 256], [658, 256]],
-    wall: { x: 780, y: 340, w: 205, h: 165, glass: true },
     search: 'originals',
     options: [
       { label: 'Enter Originals', sub: 'Artium’s own label' },
@@ -92,7 +84,6 @@ export const ROOMS = {
     name: 'The newsletter room',
     photo: 'img/room-stage.jpg',
     sign: [[610, 123], [990, 123], [990, 248], [610, 248]],
-    wall: { x: 560, y: 275, w: 480, h: 190 },
     options: [
       { label: 'Enter The Stage', sub: 'The stories behind every session, show and release' },
       { label: 'Read the newsletters', sub: 'Every issue, newest first', go: '#newsletters' },

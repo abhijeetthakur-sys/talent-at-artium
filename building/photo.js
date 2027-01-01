@@ -146,6 +146,10 @@ export function photoLayer(host, { photos, lake, W, H, reduce, onAny }) {
     if (!p) return null;
     if (!gl) { Object.entries(imgs).forEach(([k, im]) => im.classList.toggle('on', k === p)); return p; }
     if (!cur) { cur = p; mixv = 0; }
+    else if (p === cur && next) {   // turned back mid-fade: run the same fade backwards from where it is
+      const done = Math.min(1, (performance.now() - fadeStart) / 2400);
+      cur = next; next = p; fadeStart = performance.now() - (1 - done) * 2400;
+    }
     else if (p !== cur && p !== next) { if (next) cur = next; next = p; fadeStart = performance.now(); }
     if (!running) frame(performance.now());
     return p;

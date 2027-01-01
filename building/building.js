@@ -40,7 +40,7 @@ let mode = 'auto', phase = null;
 function wanted() {
   const a = autoPhase();
   if (mode === 'day') return LIT(a) ? 'afternoon' : a;
-  if (mode === 'night') return a === 'evening' ? 'evening' : 'night';
+  if (mode === 'night') return 'night';
   return a;
 }
 const HELLO = {
@@ -65,7 +65,8 @@ function setPhase(p) {
 document.querySelectorAll('#time button').forEach((b) => b.addEventListener('click', () => {
   const want = b.dataset.t;
   // choosing what the clock already says goes back to following the clock
-  mode = (want === 'night') === LIT(autoPhase()) ? 'auto' : want;
+  const a = autoPhase();
+  mode = (want === 'night' ? a === 'night' : !LIT(a)) ? 'auto' : want;   // the moon is full night; at dusk the clock's evening stays the default
   setPhase(wanted());
   count('building/time-' + want);
 }));
@@ -96,19 +97,23 @@ function logo(k, h, w = h * 3) {
 const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
 const quadSize = (q) => [(dist(q[0], q[1]) + dist(q[3], q[2])) / 2, (dist(q[0], q[3]) + dist(q[1], q[2])) / 2];
 // a sign: the real logo set onto the photo's blank board (or standing on a roof), in perspective
+// Drawn at SR times its size on the photo and scaled down by its own matrix: the browser then
+// rasterises the logo and its glow sharply, even when the whole scene is scaled up (Safari
+// would otherwise paint it small and blow it up soft). Its CSS lengths are in these units.
+const SR = 4;
 function sign(k, q, cls = '', inner) {
-  const [w, h] = quadSize(q);
+  const [w0, h0] = quadSize(q), w = w0 * SR, h = h0 * SR;
   const el = document.createElement(cls ? 'div' : 'button');
   el.className = `sign s-${k} ${cls}`;
   el.style.cssText = `width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;transform:${quadMatrix(w, h, q)};--c:${A(k).color}`;
-  el.innerHTML = `<span class="spill"></span><span class="tube">${inner || logo(k, h, w)}</span>`;
+  el.innerHTML = `<span class="spill"></span><span class="tube">${(typeof inner === 'function' ? inner(h) : inner) || logo(k, h, w)}</span>`;
   if (!cls) { el.type = 'button'; el.dataset.room = k; el.setAttribute('aria-label', `${A(k).name}: ${ROOMS[k].name}. Step inside`); }
   return el;
 }
 const signs = {}, glows = {};
 function buildOutside() {
-  const rq = OUTSIDE.roof.q, rh = quadSize(rq)[1];
-  const roof = sign('talent', rq, 'roof', `<img src="${A('talent').logo}" alt=""><span class="stack"><b style="font-size:${(rh * 0.46).toFixed(1)}px">TALENT</b><span style="font-size:${(rh * 0.17).toFixed(1)}px">at Artium Academy</span></span>`);
+  const rq = OUTSIDE.roof.q;
+  const roof = sign('talent', rq, 'roof', (rh) => `<img src="${A('talent').logo}" alt=""><span class="stack"><b style="font-size:${(rh * 0.46).toFixed(1)}px">TALENT</b><span style="font-size:${(rh * 0.17).toFixed(1)}px">at Artium Academy</span></span>`);
   roof.style.setProperty('--c', '#FFD9A8');
   $('#signs').appendChild(roof);
   signs.roof = roof;
@@ -231,24 +236,16 @@ function roomPic(k) {
 }
 function preloadRooms() { ORDER.forEach((k, i) => setTimeout(() => roomPic(k), i * 250)); }
 
-let inRoom = null, busy = false, peek = null;
-const DIVE = 1250;   // ms: the glide to the window; the room shows through the glass on the way
-// the camera's move: bring the window to the middle of the screen and fill the screen with it
-function toWindow(k) {
+let inRoom = null, busy = false;
+// Going in is a cut, not a zoom: the camera leans a little towards the room's window (the
+// photo stays sharp at this scale) while the room dissolves in and settles. Leaving and
+// arriving from an avenue run the same lean backwards.
+const LEAN = 1.2, CUT = 480;   // how far the camera leans in; when the room starts to dissolve in (ms)
+function toward(k) {
   const b = OUTSIDE.rooms[k].window, vw = innerWidth, vh = innerHeight;
   const cx = tx + px + (b.x + b.w / 2) * s, cy = ty + py + (b.y + b.h / 2) * s;
-  const z = clamp(Math.max(vw / (b.w * s), vh / (b.h * s)) * 1.04, 2, 11);
-  return `translate(${(vw / 2 - z * cx).toFixed(1)}px,${(vh / 2 - z * cy).toFixed(1)}px) scale(${z.toFixed(3)})`;
-}
-// the room, seen through its own window: it lives in the outside's world, so it grows with the move
-function makePeek(k, on) {
-  if (peek) peek.remove();
-  const b = OUTSIDE.rooms[k].window;
-  peek = document.createElement('div');
-  peek.className = 'peek' + (on ? ' on' : '');
-  peek.style.cssText = `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;background-image:url("${ROOMS[k].photo}");--c:${A(k).color}`;
-  $('#lights').appendChild(peek);
-  return peek;
+  const gx = cx + (vw / 2 - cx) * 0.3, gy = cy + (vh / 2 - cy) * 0.3;   // the window drifts a little towards the middle
+  return `translate(${(gx - LEAN * cx).toFixed(1)}px,${(gy - LEAN * cy).toFixed(1)}px) scale(${LEAN})`;
 }
 async function enter(k, ev, push = true) {
   if (inRoom || busy) return;
@@ -261,18 +258,15 @@ async function enter(k, ev, push = true) {
     await Promise.race([pic.ready, new Promise((r) => setTimeout(r, 1200))]);
     await buildRoom(k); show(false); busy = false; return;
   }
-  await Promise.race([pic.ready, new Promise((r) => setTimeout(r, 900))]);
-  makePeek(k);
+  const built = Promise.race([pic.ready, new Promise((r) => setTimeout(r, 900))]).then(() => buildRoom(k));
   outside.classList.add('going');
   glows[k].classList.add('hot');
   viewport.classList.remove('returning');
   viewport.style.transformOrigin = '0 0';
   void viewport.offsetWidth;
   viewport.classList.add('diving');
-  viewport.style.transform = toWindow(k);
-  requestAnimationFrame(() => peek && peek.classList.add('on'));
-  const built = buildRoom(k);
-  await Promise.all([built, new Promise((r) => setTimeout(r, DIVE * 0.86))]);
+  viewport.style.transform = toward(k);
+  await Promise.all([built, new Promise((r) => setTimeout(r, CUT))]);
   show(true);
   busy = false;
 }
@@ -286,10 +280,9 @@ function show(moving) {
     photo.stop();
     viewport.classList.remove('diving'); viewport.style.transform = '';
     outside.classList.remove('going');
-    if (peek) { peek.remove(); peek = null; }
     ORDER.forEach((k) => glows[k].classList.remove('hot'));
-  }, 700);
-  setTimeout(() => { const f = room.querySelector(innerWidth < 720 ? '.opts a' : '.lettering a'); f && f.focus({ preventScroll: true }); }, 450);
+  }, 900);
+  setTimeout(() => { const f = panel.querySelector('.opts a'); f && f.focus({ preventScroll: true }); }, 450);
 }
 function leave() {
   if (!inRoom) return;
@@ -298,34 +291,28 @@ function leave() {
   room.classList.add('leaving');
   outside.inert = false;
   photo.start();
-  if (!reduce) {
-    // back out through the same window: the room shrinks back into its glass, and the building comes round it
-    makePeek(k, true);
+  if (!reduce) {   // the room dissolves away and the camera leans back out from its window
     viewport.classList.remove('diving', 'returning');
     viewport.style.transformOrigin = '0 0';
-    viewport.style.transform = toWindow(k);
+    viewport.style.transform = toward(k);
     void viewport.offsetWidth;
     viewport.classList.add('returning');
     viewport.style.transform = '';
-    requestAnimationFrame(() => peek && peek.classList.remove('on'));
-    setTimeout(() => { if (peek && !inRoom) { peek.remove(); peek = null; } }, 1300);
   }
-  setTimeout(() => { if (!inRoom) { room.hidden = true; room.classList.remove('leaving'); } }, 500);
+  setTimeout(() => { if (!inRoom) { room.hidden = true; room.classList.remove("leaving"); } }, 620);
   setTimeout(() => { const d = document.querySelector(`#rooms [data-room="${k}"]`); d && d.focus({ preventScroll: true }); }, 120);
 }
 // arriving from an avenue's "Outside" button: start at that room's window and pull back
 function arriveFrom(k) {
   if (reduce || !OUTSIDE.rooms[k]) return;
-  // the visitor was in this room: start inside its window and step back out to the building
-  makePeek(k, true);
+  // the visitor was in this room: start leaning in at its window and step back to the building
   viewport.style.transformOrigin = '0 0';
-  viewport.style.transform = toWindow(k);
+  viewport.style.transform = toward(k);
   void viewport.offsetWidth;
   Promise.race([photo.ready, new Promise((r) => setTimeout(r, 1600))]).then(() => requestAnimationFrame(() => {
     viewport.classList.add('returning', 'slow');
     viewport.style.transform = '';
-    requestAnimationFrame(() => peek && peek.classList.remove('on'));
-    setTimeout(() => { viewport.classList.remove('returning', 'slow'); if (peek && !inRoom) { peek.remove(); peek = null; } }, 2600);
+    setTimeout(() => viewport.classList.remove('returning', 'slow'), 2000);
   }));
 }
 $('#back').addEventListener('click', () => { if (history.state && history.state.room) history.back(); else { leave(); history.replaceState(null, '', location.pathname + location.search); } });
@@ -367,32 +354,9 @@ async function buildRoom(k) {
   if (im) { const show = im.cloneNode(); show.className = 'rphoto'; show.alt = ''; art.appendChild(show); }
   else art.innerHTML = roomSVG(k);
 
-  // the ways in, lettered on the wall under the sign: painted on brick (the paint takes the
-  // brick's texture and light), or white vinyl on the studio's booth glass
   const url = (go) => (go ? new URL(go, a.url).href : a.url);
-  const wl = $('#rwall'), wr = r.wall;
+  const wl = $('#rwall');
   wl.innerHTML = '';
-  const lines = r.options.map((o) => `<a href="${url(o.go)}" data-go="${o.go || ''}" data-count="building/${k}/${slug(o.label)}"${wr.glass ? "" : ` title="${esc(o.sub)}"`}><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></a>`).join('');
-  const box = `left:${wr.x}px;top:${wr.y}px;width:${wr.w}px;height:${wr.h}px`;
-  const paint = document.createElement('nav');
-  paint.className = 'lettering ' + (wr.glass ? 'glass' : 'paint');
-  paint.setAttribute('aria-label', 'Ways into ' + a.name);
-  paint.style.cssText = box;
-  paint.innerHTML = lines;
-  wl.appendChild(paint);
-  if (!wr.glass) {   // the same letters again, cut from the wall photo and multiplied over the paint
-    const tex = document.createElement('div');
-    tex.className = 'lettering tex'; tex.setAttribute('aria-hidden', 'true');
-    tex.style.cssText = `${box};background-image:url("${r.photo}");background-position:${-wr.x}px ${-wr.y}px`;
-    tex.innerHTML = lines.replace(/<a [^>]*>/g, '<span>').replace(/<\/a>/g, '</span>');
-    wl.appendChild(tex);
-    const twins = tex.children;
-    [...paint.children].forEach((el, i) => {
-      const on = () => twins[i].classList.add('hot'), off = () => twins[i].classList.remove('hot');
-      el.addEventListener('pointerenter', on); el.addEventListener('pointerleave', off);
-      el.addEventListener('focus', on); el.addEventListener('blur', off);
-    });
-  }
   (r.infront || []).forEach((poly) => {   // what stands in front of the wall, cut from the room photo itself
     const o = document.createElement('div');
     o.className = 'infront';
@@ -408,7 +372,7 @@ async function buildRoom(k) {
     <p class="line">${esc(a.line)}</p>
     <ul class="opts">${r.options.map((o) => `<li><a href="${url(o.go)}" data-go="${o.go || ''}" data-count="building/${k}/${slug(o.label)}"><span><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></span>${ARROW}</a></li>`).join('')}</ul>
     ${r.search ? `<div class="find">${LENS}<input type="text" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list" aria-label="Search ${esc(a.name)}" placeholder="${r.search === 'originals' ? 'Find a song or an artist' : 'Find an artist or a song'}" autocomplete="off" spellcheck="false"><ul class="res" id="res" role="listbox"></ul></div>` : ''}`;
-  room.querySelectorAll('.opts a, .lettering a').forEach((el) => el.addEventListener('click', (e) => {
+  panel.querySelectorAll('.opts a').forEach((el) => el.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
     TAA.go(k, e, el.dataset.go ? el.href : undefined);

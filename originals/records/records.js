@@ -228,32 +228,125 @@ function setCover(sl, s, full) {
   });
 }
 
-/* ---------- the turntable ---------- */
+/* ---------- the turntable ----------
+   Built to a real deck's proportions, in its own units (a record is 1 in radius, about 15 cm):
+   a walnut plinth on four feet, a machined aluminium platter with strobe dots and a felt mat,
+   and a tonearm whose stylus really lands in the groove: the arm's angle is solved from the
+   pivot, the spindle and the groove's radius, so it sets down on the lead-in and tracks
+   inward as the song plays. Top of the plinth is z = 0.25. */
+const DK = {
+  S: [-0.38, -0.02],           // the spindle
+  P: [1.08, 0.72],             // the tonearm's pivot
+  L: 1.70,                     // effective length: pivot to stylus
+  TOP: 0.25, REC: 0.454,       // plinth top; the record's centre height on the mat
+  REST: [1.08, -0.62]          // the arm rest
+};
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8;
+  return t;
+}
+function walnut() {   // quarter-sawn walnut: long, slightly wavy grain in warm browns
+  return canvasTex(1024, 512, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4a2e1c'); g.addColorStop(0.5, '#5a3822'); g.addColorStop(1, '#46291a');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const y0 = Math.random() * h, a = 2 + Math.random() * 6, f = 0.002 + Math.random() * 0.004, ph = Math.random() * 6.28;
+      x.strokeStyle = Math.random() < 0.5 ? `rgba(30,16,8,${0.08 + Math.random() * 0.22})` : `rgba(140,92,56,${0.05 + Math.random() * 0.12})`;
+      x.lineWidth = 0.6 + Math.random() * 2.2; x.beginPath();
+      for (let X = 0; X <= w; X += 8) { const Y = y0 + Math.sin(X * f + ph) * a + Math.sin(X * f * 3.1 + ph) * a * 0.3; X ? x.lineTo(X, Y) : x.moveTo(X, Y); }
+      x.stroke();
+    }
+  });
+}
+function strobe() {   // the platter's rim: four rows of strobe dots on brushed aluminium
+  return canvasTex(2048, 64, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#d9d7d3'); g.addColorStop(0.5, '#b8b5b0'); g.addColorStop(1, '#8d8a86');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(40,38,36,.55)';
+    [[10, 180], [24, 167], [38, 136], [52, 120]].forEach(([y, n]) => { for (let i = 0; i < n; i++) { x.beginPath(); x.arc((i + 0.5) * w / n, y, 2.2, 0, 7); x.fill(); } });
+  });
+}
+function softShadow() {
+  return canvasTex(256, 256, (x, w, h) => {
+    const g = x.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w / 2);
+    g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(0.55, 'rgba(0,0,0,.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  });
+}
+// the arm's angle (from the pivot) that puts the stylus at radius r from the spindle
+function armAngleFor(r) {
+  const [px, py] = DK.P, [sx, sy] = DK.S, dx = sx - px, dy = sy - py, d = Math.hypot(dx, dy), L = DK.L;
+  const a = (L * L - r * r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, L * L - a * a));
+  const bx = px + (a * dx) / d, by = py + (a * dy) / d;
+  const c1 = [bx - (h * dy) / d, by + (h * dx) / d], c2 = [bx + (h * dy) / d, by - (h * dx) / d];
+  const ang = (c) => Math.atan2(c[1] - py, c[0] - px);
+  const rest = -Math.PI / 2;   // pick the solution on the rest side (the arm swings in from the right)
+  return Math.abs(ang(c1) - rest) < Math.abs(ang(c2) - rest) ? ang(c1) : ang(c2);
+}
+const ARM_REST = Math.atan2(DK.REST[1] - DK.P[1], DK.REST[0] - DK.P[0]);
 function makeDeck() {
   const g = new THREE.Group();
-  const body = new THREE.MeshPhysicalMaterial({ color: 0xf3efe9, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
-  const plinth = new THREE.Mesh(new RoundedBoxGeometry(3.6, 2.9, 0.34, 5, 0.14), body);
-  plinth.castShadow = plinth.receiveShadow = true; g.add(plinth);
-  const platterMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.85 });
-  const platter = new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.14, 0.1, 120), [new THREE.MeshStandardMaterial({ color: 0xb9b4ad, metalness: 0.8, roughness: 0.3 }), platterMat, platterMat]);
-  platter.rotation.x = Math.PI / 2; platter.position.set(-0.42, 0.02, 0.22); platter.castShadow = platter.receiveShadow = true; g.add(platter);
-  const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1, roughness: 0.2 }));
-  spindle.rotation.x = Math.PI / 2; spindle.position.set(-0.42, 0.02, 0.32); g.add(spindle);
-  const metal = new THREE.MeshStandardMaterial({ color: 0xcfcac4, metalness: 1, roughness: 0.25 });
-  pivot = new THREE.Group(); pivot.position.set(1.28, 0.95, 0.3); g.add(pivot);
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 40), metal); base.rotation.x = Math.PI / 2; base.castShadow = true; pivot.add(base);
+  const wood = new THREE.MeshPhysicalMaterial({ map: walnut(), roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.55 });
+  const alu = new THREE.MeshStandardMaterial({ color: 0xd8d6d2, metalness: 1, roughness: 0.28, envMapIntensity: 1 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 1, roughness: 0.12, envMapIntensity: 1.1 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.55, roughness: 0.38 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.9 });
+  const felt = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.97 });
+  const cyl = (r, hgt, mat, x, y, z, seg = 48) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hgt, seg), mat); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
+
+  // contact shadow: the deck stands on something
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.7), new THREE.MeshBasicMaterial({ map: softShadow(), transparent: true, depthWrite: false, color: 0x000000 }));
+  sh.position.z = -0.2; g.add(sh);
+  // plinth and feet
+  const plinth = new THREE.Mesh(new RoundedBoxGeometry(3.1, 2.4, 0.42, 6, 0.045), wood);
+  plinth.position.z = DK.TOP - 0.21; plinth.receiveShadow = true; g.add(plinth);
+  [[-1.32, -1.0], [1.32, -1.0], [-1.32, 1.0], [1.32, 1.0]].forEach(([x, y]) => g.add(cyl(0.13, 0.08, black, x, y, DK.TOP - 0.46)));
+  // platter: a thin shadow gap, the machined rim with strobe dots, the felt mat, the spindle
+  const [sx, sy] = DK.S;
+  g.add(cyl(0.98, 0.02, rubber, sx, sy, DK.TOP + 0.01, 96));
+  const rim = new THREE.MeshStandardMaterial({ map: strobe(), metalness: 1, roughness: 0.32, envMapIntensity: 1 });
+  const platter = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.06, 0.16, 160, 1), [rim, alu, alu]);
+  platter.rotation.x = Math.PI / 2; platter.position.set(sx, sy, DK.TOP + 0.1); platter.castShadow = platter.receiveShadow = true; g.add(platter);
+  const mat = cyl(1.02, 0.012, felt, sx, sy, DK.TOP + 0.186, 128); g.add(mat);
+  g.add(cyl(0.02, 0.1, chrome, sx, sy, DK.TOP + 0.24, 16));
+  // tonearm base (fixed): a black plinth disc and the bearing housing
+  const [px, py] = DK.P;
+  g.add(cyl(0.24, 0.05, black, px, py, DK.TOP + 0.025, 64));
+  g.add(cyl(0.15, 0.12, alu, px, py, DK.TOP + 0.11, 64));
+  // the arm rest: a post with a small rubber cradle
+  const [rx, ry] = DK.REST;
+  g.add(cyl(0.028, 0.26, alu, rx, ry, DK.TOP + 0.13, 20));
+  const cradle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.05), rubber); cradle.position.set(rx, ry, DK.TOP + 0.26); g.add(cradle);
+  // cue lever beside the pivot
+  g.add(cyl(0.05, 0.16, alu, px - 0.32, py - 0.1, DK.TOP + 0.08, 24));
+  const lever = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.03), black); lever.position.set(px - 0.4, py - 0.1, DK.TOP + 0.17); g.add(lever);
+  // speed selector and the start button (the Originals pink, in an aluminium bezel)
+  g.add(cyl(0.12, 0.05, alu, -1.28, -0.98, DK.TOP + 0.025, 48));
+  g.add(cyl(0.085, 0.03, alu, -0.96, -0.98, DK.TOP + 0.015, 40));
+  g.add(cyl(0.07, 0.04, new THREE.MeshStandardMaterial({ color: 0xE4007C, roughness: 0.4 }), -0.96, -0.98, DK.TOP + 0.03, 40));
+
+  // the arm itself: built pointing along -y from the pivot, then turned to its angle
+  pivot = new THREE.Group(); pivot.position.set(px, py, 0); g.add(pivot);
   arm = new THREE.Group(); pivot.add(arm);
-  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.0, 16), metal);
-  tube.position.set(0, -1.0, 0.14); tube.castShadow = true; arm.add(tube);
-  const head = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.3, 0.05, 2, 0.02), metal);
-  head.position.set(-0.04, -2.05, 0.13); head.rotation.z = 0.35; head.castShadow = true; arm.add(head);
-  const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.22, 24), new THREE.MeshStandardMaterial({ color: 0x2b2a2c, roughness: 0.4, metalness: 0.5 }));
-  weight.position.set(0, 0.22, 0.14); arm.add(weight);
-  arm.rotation.z = 0.08;
-  // the start button, in the pink of the Originals wave
-  const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 32), new THREE.MeshStandardMaterial({ color: 0xE4007C, roughness: 0.35 }));
-  btn.rotation.x = Math.PI / 2; btn.position.set(-1.45, -1.12, 0.19); g.add(btn);
-  deckRecord = new THREE.Group(); deckRecord.position.set(-0.42, 0.02, 0.29); g.add(deckRecord);
+  const L = DK.L, zt = 0.56, tipZ = DK.REC + 0.014;
+  const along = (len, r, mat, y0, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat); m.position.set(0, y0 - len / 2, z); m.castShadow = true; return m; };
+  arm.add(cyl(0.085, 0.16, black, 0, 0, zt, 40));                 // gimbal
+  arm.add(along(L - 0.2, 0.021, chrome, -0.05, zt));                // arm tube
+  arm.add(along(0.5, 0.026, chrome, 0.5, zt));                      // rear stub
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.22, 48), black); cw.position.set(0, 0.36, zt); cw.castShadow = true; arm.add(cw);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.118, 0.03, 48), alu); ring.position.set(0, 0.24, zt); arm.add(ring);
+  // headshell, angled so the cartridge sits tangent to the groove, the cartridge, a finger lift and the stylus
+  const head = new THREE.Group(); head.position.set(0, -L, 0); head.rotation.z = -0.42; arm.add(head);
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.3, 0.022, 2, 0.008), black); shell.position.set(0, 0.06, zt - 0.03); shell.castShadow = true; head.add(shell);
+  const cart = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.15, 0.07, 2, 0.012), alu); cart.position.set(0, 0.0, zt - 0.075); cart.castShadow = true; head.add(cart);
+  const lift = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 10), alu); lift.rotation.z = Math.PI / 2; lift.position.set(0.12, 0.12, zt - 0.025); head.add(lift);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.008, zt - 0.115 - tipZ, 8), chrome); tip.rotation.x = Math.PI / 2; tip.position.set(0, 0, (zt - 0.115 + tipZ) / 2); head.add(tip);
+  arm.userData = { lift: 0 };
+  arm.rotation.z = ARM_REST + Math.PI / 2;
+
+  deckRecord = new THREE.Group(); deckRecord.position.set(sx, sy, DK.REC); g.add(deckRecord);
   return g;
 }
 
@@ -279,7 +372,7 @@ function resize() {
   camera.updateProjectionMatrix();
   halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z; halfW = halfH * camera.aspect;
   // the turntable sits low, just right of centre, tipped towards you so its platter and arm show
-  deck.position.set(phone ? 0 : halfW * 0.26, phone ? -halfH * 0.3 : -halfH * 0.58, 1.2);
+  deck.position.set(phone ? 0 : halfW * 0.26, phone ? -halfH * 0.3 : -halfH * 0.54, 1.2);
   deckY = deck.position.y;
   deck.rotation.set(-1.08, 0, 0.1);
   deck.scale.setScalar(phone ? 0.3 : Math.min(0.42, halfW / 6.4));
@@ -305,7 +398,15 @@ function placeSleeve(o, d) {
   o.scale.setScalar(sc);
 }
 
-let flying = null, playing = -1, isPlaying = false, armTo = 0.08;
+let flying = null, playing = -1, isPlaying = false;
+/* the tonearm's state: 'rest' on its post, 'cue' hovering over the lead-in, 'down' in the groove.
+   Its angle follows the stylus's radius on the record, so it tracks inward as the song plays. */
+let armMode = 'rest', armAng = ARM_REST, armLift = 0, drift = 0, lastNow = 0;
+const R_IN = 0.965, R_OUT = 0.43;   // lead-in and run-out radii
+function progress() {
+  try { if (yt && yt.getDuration && SONGS[playing] && SONGS[playing].yt) { const d = yt.getDuration(); if (d > 0) return clamp(yt.getCurrentTime() / d, 0, 1); } } catch (e) {}
+  return clamp(drift / 210, 0, 1);   // no clock from the player (Spotify): a steady three and a half minutes
+}
 const t0 = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
@@ -335,7 +436,17 @@ function frame(now) {
     }
   }
   // the turntable: the arm swings in when a record is on, the record turns at 33 1/3
-  arm.rotation.z += (armTo - arm.rotation.z) * 0.06;
+  const dt = Math.min(0.1, (now - (lastNow || now)) / 1000); lastNow = now;
+  if (armMode === 'down' && isPlaying) drift += dt;
+  const goal = armMode === 'rest' ? ARM_REST : armAngleFor(armMode === 'down' ? R_IN - (R_IN - R_OUT) * progress() : R_IN);
+  const off = goal - armAng;
+  armAng = reduce ? goal : armAng + Math.sign(off) * Math.min(Math.abs(off), dt * 0.9, Math.abs(off) * 0.12 + 0.0005);
+  const settled = Math.abs(goal - armAng) < 0.004;
+  // lifted while it travels or is paused; lowered gently once it's over the groove (or on its rest)
+  const liftTo = (armMode === 'down' && settled && isPlaying) || (armMode === 'rest' && settled) ? 0 : 0.07;
+  armLift += (liftTo - armLift) * (reduce ? 1 : Math.min(1, dt * (liftTo ? 6 : 2.2)));
+  arm.rotation.z = armAng + Math.PI / 2;
+  arm.position.z = armLift;
   deck.position.y = deckY - vmix * halfH * 1.2;   // the sleeves need the room: the turntable steps down out of view
   if (isPlaying && deckRecord.children[0] && !reduce) deckRecord.children[0].userData.spin.rotation.z -= 0.058;
   scene.background.lerp(tint, 0.03);
@@ -450,7 +561,7 @@ function syncPlay() {
   $('#play span').textContent = on ? 'Pause' : playing === cur ? 'Resume' : (s && !s.yt && s.spotify ? 'Play on Spotify' : 'Play');
   $('#play').disabled = !playable(s);
 }
-function setPlaying(on) { isPlaying = on; armTo = playing >= 0 ? (on ? 0.62 : 0.5) : 0.08; syncPlay(); }
+function setPlaying(on) { isPlaying = on; armMode = playing < 0 ? 'rest' : on ? 'down' : 'cue'; syncPlay(); }
 
 // the record leaves the shelf and settles on the platter
 function fly(i, done) {
@@ -484,14 +595,14 @@ function play(i) {
   const s = SONGS[i];
   if (!playable(s)) return;
   count('originals/records/play/' + s.id);
-  armTo = 0.08;
+  armMode = 'rest'; drift = 0;
   const start = (rec) => {
     playing = i;
     if (renderer) putOnDeck(i, rec);
     player.hidden = false; document.body.classList.add('has-player');
     $('#p-title').textContent = s.title; $('#p-by').textContent = by(s);
     player.style.setProperty('--glow', s._glow);
-    armTo = 0.5;
+    armMode = 'cue';
     if (s.yt) {
       $('#spv').hidden = true; $('#spv').innerHTML = ''; player.classList.remove('sp');
       const yv = document.getElementById('ytv'); if (yv) yv.hidden = false;
