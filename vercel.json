@@ -1,6 +1,28 @@
 {
   "rewrites": [
-    { "source": "/originals/s/:id", "destination": "/originals/s/index.html" },
-    { "source": "/originals/s/:id/", "destination": "/originals/s/index.html" }
+    {
+      "source": "/universe",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/originals/s/:id",
+      "destination": "/originals/s/index.html"
+    },
+    {
+      "source": "/originals/s/:id/",
+      "destination": "/originals/s/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/building/",
+      "permanent": false
+    },
+    {
+      "source": "/universe/",
+      "destination": "/universe",
+      "permanent": false
+    }
   ]
 }

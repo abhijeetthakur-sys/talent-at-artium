@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>On record · Artium Originals</title>
+<meta name="description" content="Every Artium Originals release, on record. Pick one, put it on the turntable, and hear it.">
+<meta property="og:title" content="Artium Originals, on record">
+<meta property="og:description" content="Every release from Artium Academy's own label, on record.">
+<meta name="theme-color" content="#ECE8E2">
+<link rel="icon" type="image/svg+xml" href="../../img/brand/artium-crest.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" data-taa-font>
+<script src="../../avenues.js" data-avenue="originals" data-pill="off" data-outside-at="br" data-arrive-to=".brand img"></script>
+<script src="../releases.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="stylesheet" href="records.css">
+</head>
+<body data-view="records">
+<a class="skiplink" href="#list">Skip to the list of songs</a>
+
+<header class="bar">
+  <a class="brand" href="../" aria-label="Artium Originals, the label's home"><img src="../../img/brand/originals-logo.png" alt="" width="1125" height="493"></a>
+  <nav aria-label="Views">
+    <button class="chip" id="all" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>All songs</button>
+    <div class="seg" role="group" aria-label="Show as">
+      <button type="button" data-view="records" aria-pressed="true"><i class="ico-rec" aria-hidden="true"></i>Records</button>
+      <button type="button" data-view="sleeves" aria-pressed="false"><i class="ico-sl" aria-hidden="true"></i>Sleeves</button>
+    </div>
+  </nav>
+</header>
+
+<main class="room" id="room">
+  <div class="light" aria-hidden="true"></div>
+  <section class="now" aria-live="polite" aria-atomic="true">
+    <h1 id="title"></h1>
+    <p class="by" id="by"></p>
+    <p class="line" id="line"></p>
+    <p class="plats" id="plats"></p>
+  </section>
+
+  <div class="acts" role="group" aria-label="Play and move along the shelf">
+    <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><span>Play</span></button>
+    <button class="nav" id="prev" type="button" aria-label="Previous record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="nav" id="next" type="button" aria-label="Next record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
+  <div class="stage" id="stage" tabindex="0" role="img" aria-label="The record shelf. Use the arrow keys to move along it, Enter to play"></div>
+
+  <div class="rail" id="rail" aria-hidden="true"><i class="thumb" id="thumb"></i><b id="railtag"></b></div>
+  <p class="hint">Scroll, drag or use the arrow keys</p>
+</main>
+
+<aside class="player" id="player" hidden aria-label="Now playing">
+  <div class="frame" id="frame"><div id="ytv"></div><div id="spv" hidden></div></div>
+  <div class="meta"><b id="p-title"></b><span id="p-by"></span></div>
+  <button class="x" id="p-close" type="button" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</aside>
+
+<div class="list" id="list" role="dialog" aria-modal="true" aria-label="All songs" hidden>
+  <div class="lhead">
+    <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="q" type="search" placeholder="Find a song, an artist or a language" autocomplete="off" spellcheck="false" aria-controls="songs"></label>
+    <button class="x" id="l-close" type="button" aria-label="Close the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <ol class="songs" id="songs"></ol>
+</div>
+
+<noscript><p style="padding:24px;color:#fff">This page needs JavaScript. <a href="../">See every release on the Originals page</a>.</p></noscript>
+<script type="module" src="records.js"></script>
+</body>
+</html>

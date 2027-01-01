@@ -1,0 +1,586 @@
+/* =====================================================================
+   Artium Originals, on record.
+   Every release as a real record, newest first, drawn in 3D (Three.js): black vinyl with
+   grooves that catch the light in a long streak, the release's own artwork on the label,
+   soft shadows, a turntable in the corner. Scroll, drag or use the arrow keys along the
+   shelf; the record in front is described on the left. Play lifts it onto the turntable,
+   the arm swings over, and the official player starts (YouTube, or Spotify where there is
+   no video), visible while it plays. Sleeves: the same shelf as a stack of whole covers.
+   All songs ("/"): the full list with search. Deep links: records/#<song-id>.
+   Data: ../releases.js (never hand-edit it). House rules: no years or counts on show.
+   ===================================================================== */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = (s) => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const count = (n) => { try { window.TAA && TAA.count && TAA.count(n); } catch (e) {} };
+const UP = '../../';
+
+const SONGS = ((window.ORIGINALS && window.ORIGINALS.songs) || []).slice()
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+const N = SONGS.length;
+const byId = {}; SONGS.forEach((s, i) => { byId[s.id] = i; });
+const by = (s) => (s.many ? 'Many voices' : s.lead);
+
+/* ---------- each release's colour, from its cover ---------- */
+const rgb = (h) => { h = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255); };
+function hsl(c) {
+  const mx = Math.max(...c), mn = Math.min(...c), l = (mx + mn) / 2, d = mx - mn;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  return { s, l };
+}
+SONGS.forEach((s) => {
+  const cols = (s.colors || ['#7a5c8a']).map((h) => ({ h, x: hsl(rgb(h)) }));
+  s._glow = cols.slice().sort((a, b) => b.x.s * (1 - Math.abs(b.x.l - 0.5) * 1.6) - a.x.s * (1 - Math.abs(a.x.l - 0.5) * 1.6))[0].h;
+  s._base = cols[0].h;
+});
+
+/* =====================================================================
+   THE SCENE
+   ===================================================================== */
+const stage = $('#stage');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  if (!renderer.getContext()) throw new Error('no context');
+} catch (e) {
+  document.body.classList.add('flat');   // no WebGL: the list is the page
+  renderer = null;
+}
+
+const PAPER = new THREE.Color('#ECE8E2');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+camera.position.set(0, 0.25, 7.2);
+camera.lookAt(0, 0, 0);
+
+const RAD = 1, THICK = 0.024, LAB = 0.38;
+const shelf = [], sleeves = [];
+let deck, deckRecord, arm, pivot;
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(1.75, devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  stage.appendChild(renderer.domElement);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studio(), 0.02).texture;
+  scene.background = PAPER.clone();
+
+  // one soft key light from the front left, high: every record leaves a soft round shadow behind it
+  const key = new THREE.DirectionalLight(0xfff6ec, 2.0);
+  key.position.set(-3.5, 5.5, 7);
+  key.target.position.set(0.5, -0.5, -2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -6, near: 1, far: 25 });
+  key.shadow.radius = 10; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004;
+  scene.add(key, key.target);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d2c8, 0.55));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 50), new THREE.ShadowMaterial({ opacity: 0.16 }));
+  wall.position.z = -3.2; wall.receiveShadow = true;
+  scene.add(wall);
+}
+
+/* ---------- what the records reflect: a dim photo studio with long softboxes ----------
+   Polished black vinyl shows almost nothing but its lights. Long, bright strips in a dark
+   room are what draw the white "bowtie" across a record as its grooves catch them. */
+function studio() {
+  const s = new THREE.Scene();
+  const lit = (c, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide });
+  const room = new THREE.Mesh(new THREE.BoxGeometry(40, 24, 40), lit(0x2a2826, 1));
+  room.material.side = THREE.BackSide; s.add(room);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), lit(0x8d8781, 1));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -11.9; s.add(floor);
+  const box = (w, h, x, y, z, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lit(0xffffff, k)); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  box(22, 1.6, 0, 10, 6, 14);      // a long strip overhead, towards the camera
+  box(1.4, 14, -12, 1, 7, 10);     // a tall softbox left
+  box(1.0, 12, 13, 2, 2, 6);    // a thinner one right
+  box(18, 7, 2, -1, 18, 0.9);     // broad, soft fill from behind the camera
+  return s;
+}
+
+/* ---------- the vinyl: grooves as a normal map, their shine as an anisotropy map ---------- */
+function grooveTextures(n = 1024) {
+  const nc = document.createElement('canvas'), ac = document.createElement('canvas');
+  nc.width = nc.height = ac.width = ac.height = n;
+  const nx = nc.getContext('2d'), ax = ac.getContext('2d');
+  const nd = nx.createImageData(n, n), ad = ax.createImageData(n, n);
+  const gaps = [0.6, 0.71, 0.83];   // the quiet bands between tracks
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = ((x + 0.5) / n) * 2 - 1, v = -(((y + 0.5) / n) * 2 - 1), r = Math.hypot(u, v) || 1e-6;
+    const ux = u / r, uy = v / r, o = (y * n + x) * 4;
+    let amp = r > 0.45 && r < 0.975 ? 1 : 0;
+    gaps.forEach((g) => { if (Math.abs(r - g) < 0.0035) amp = 0.25; });
+    const ph = r * 420 + Math.sin(r * 57) * 0.6;
+    const dh = Math.sin(ph) * 0.16 * amp + (r > 0.975 ? (r - 0.975) * 14 : 0);
+    let Nx = -dh * ux, Ny = -dh * uy, Nz = 1; const L = Math.hypot(Nx, Ny, Nz); Nx /= L; Ny /= L; Nz /= L;
+    nd.data[o] = (Nx * 0.5 + 0.5) * 255; nd.data[o + 1] = (Ny * 0.5 + 0.5) * 255; nd.data[o + 2] = (Nz * 0.5 + 0.5) * 255; nd.data[o + 3] = 255;
+    // the grooves run round the record, so a light is smeared across them, out from the
+    // centre: the roughness is stretched radially and each softbox draws a bowtie
+    ad.data[o] = (ux * 0.5 + 0.5) * 255; ad.data[o + 1] = (uy * 0.5 + 0.5) * 255; ad.data[o + 2] = amp ? 255 : 90; ad.data[o + 3] = 255;
+  }
+  nx.putImageData(nd, 0, 0); ax.putImageData(ad, 0, 0);
+  const tn = new THREE.CanvasTexture(nc), ta = new THREE.CanvasTexture(ac);
+  [tn, ta].forEach((t) => { t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; });
+  return { tn, ta };
+}
+
+let vinylMat, edgeMat, discGeo, labelGeo, holeMat, holeGeo;
+function materials() {
+  const { tn, ta } = grooveTextures();
+  vinylMat = new THREE.MeshPhysicalMaterial({
+    color: 0x020202, roughness: 0.24, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.12, specularIntensity: 1,
+    normalMap: tn, normalScale: new THREE.Vector2(0.25, 0.25), anisotropy: 1, anisotropyMap: ta, envMapIntensity: 1
+  });
+  edgeMat = new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.8 });
+  discGeo = new THREE.CylinderGeometry(RAD, RAD, THICK, 160, 1);
+  discGeo.rotateX(Math.PI / 2);
+  labelGeo = new THREE.CircleGeometry(LAB, 96);
+  holeGeo = new THREE.CylinderGeometry(0.026, 0.026, THICK * 1.06, 24); holeGeo.rotateX(Math.PI / 2);
+  holeMat = new THREE.MeshBasicMaterial({ color: 0x0c0b0b });
+}
+
+/* ---------- the label: the release's artwork, printed round ---------- */
+const imgCache = {};
+const loadImg = (src) => imgCache[src] || (imgCache[src] = new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }));
+function labelCanvas(s, img, size) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d'), R = size / 2;
+  x.fillStyle = s._glow; x.fillRect(0, 0, size, size);
+  if (img) {   // the artwork fills the round label (a label is round: its corners go, as on a real record)
+    const k = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+    const w = img.naturalWidth * k, h = img.naturalHeight * k;
+    x.drawImage(img, R - w / 2, R - h / 2, w, h);
+  }
+  // a thin pressed ring at the edge, and the faint sheen of printed paper
+  const g = x.createRadialGradient(R * 0.7, R * 0.55, 0, R, R, R);
+  g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(0,0,0,.18)');
+  x.fillStyle = g; x.fillRect(0, 0, size, size);
+  x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = size * 0.012;
+  x.beginPath(); x.arc(R, R, R * 0.985, 0, Math.PI * 2); x.stroke();
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = size * 0.004;
+  x.beginPath(); x.arc(R, R, R * 0.16, 0, Math.PI * 2); x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function setLabel(rec, s, full) {
+  const want = full ? UP + s.art : UP + (s.thumb || s.art);
+  if (rec.userData.label === want) return;
+  rec.userData.label = want;
+  loadImg(want).then((img) => {
+    if (rec.userData.label !== want) return;
+    const t = labelCanvas(s, img, full ? 640 : 320);
+    rec.userData.labels.forEach((m) => { if (m.material.map) m.material.map.dispose(); m.material.map = t; m.material.color.set(0xffffff); m.material.needsUpdate = true; });
+  });
+}
+
+function makeRecord(s, i) {
+  const outer = new THREE.Group(), spin = new THREE.Group();
+  const disc = new THREE.Mesh(discGeo, [edgeMat, vinylMat, vinylMat]);
+  disc.castShadow = disc.receiveShadow = true;
+  const mk = () => new THREE.MeshStandardMaterial({ color: new THREE.Color(s._glow), roughness: 0.62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 });
+  const front = new THREE.Mesh(labelGeo, mk()), back = new THREE.Mesh(labelGeo, mk());
+  front.position.z = THICK / 2 + 0.0008; back.position.z = -THICK / 2 - 0.0008; back.rotation.y = Math.PI;
+  front.receiveShadow = back.receiveShadow = true;
+  const hole = new THREE.Mesh(holeGeo, holeMat);
+  spin.add(disc, front, back, hole);
+  spin.rotation.z = ((i * 47) % 360) * Math.PI / 180;
+  outer.add(spin);
+  outer.userData = { i, spin, labels: [front, back], label: null };
+  disc.userData.i = i;
+  return outer;
+}
+
+/* ---------- sleeves: the cover, always whole, on a thin card ---------- */
+let sleeveGeo, sleeveSide;
+function makeSleeve(s, i) {
+  if (!sleeveGeo) { sleeveGeo = new RoundedBoxGeometry(2.05, 2.05, 0.05, 2, 0.012); sleeveSide = new THREE.MeshStandardMaterial({ color: 0xf2efea, roughness: 0.8 }); }
+  // RoundedBoxGeometry has one material group: a plain card, with the cover as a separate face on top
+  const card = new THREE.Mesh(sleeveGeo, sleeveSide);
+  card.castShadow = card.receiveShadow = true;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ color: new THREE.Color(s._glow), roughness: 0.55 }));
+  face.position.z = 0.0262; face.receiveShadow = true;
+  const g = new THREE.Group(); g.add(card, face);
+  g.userData = { i, face, art: null };
+  card.userData.i = i; face.userData.i = i;
+  return g;
+}
+function setCover(sl, s, full) {
+  const want = full ? UP + s.art : UP + (s.thumb || s.art);
+  if (sl.userData.art === want) return;
+  sl.userData.art = want;
+  loadImg(want).then((img) => {
+    if (!img || sl.userData.art !== want) return;
+    const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+    // covers are shown whole: a cover that isn't square is fitted inside the card, never cropped
+    const ar = img.naturalWidth / img.naturalHeight;
+    sl.userData.face.scale.set(ar >= 1 ? 1 : ar, ar >= 1 ? 1 / ar : 1, 1);
+    const m = sl.userData.face.material; if (m.map) m.map.dispose(); m.map = t; m.color.set(0xffffff); m.needsUpdate = true;
+  });
+}
+
+/* ---------- the turntable ---------- */
+function makeDeck() {
+  const g = new THREE.Group();
+  const body = new THREE.MeshPhysicalMaterial({ color: 0xf3efe9, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  const plinth = new THREE.Mesh(new RoundedBoxGeometry(3.6, 2.9, 0.34, 5, 0.14), body);
+  plinth.castShadow = plinth.receiveShadow = true; g.add(plinth);
+  const platterMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.85 });
+  const platter = new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.14, 0.1, 120), [new THREE.MeshStandardMaterial({ color: 0xb9b4ad, metalness: 0.8, roughness: 0.3 }), platterMat, platterMat]);
+  platter.rotation.x = Math.PI / 2; platter.position.set(-0.42, 0.02, 0.22); platter.castShadow = platter.receiveShadow = true; g.add(platter);
+  const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1, roughness: 0.2 }));
+  spindle.rotation.x = Math.PI / 2; spindle.position.set(-0.42, 0.02, 0.32); g.add(spindle);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xcfcac4, metalness: 1, roughness: 0.25 });
+  pivot = new THREE.Group(); pivot.position.set(1.28, 0.95, 0.3); g.add(pivot);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.12, 40), metal); base.rotation.x = Math.PI / 2; base.castShadow = true; pivot.add(base);
+  arm = new THREE.Group(); pivot.add(arm);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 2.0, 16), metal);
+  tube.position.set(0, -1.0, 0.14); tube.castShadow = true; arm.add(tube);
+  const head = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.3, 0.05, 2, 0.02), metal);
+  head.position.set(-0.04, -2.05, 0.13); head.rotation.z = 0.35; head.castShadow = true; arm.add(head);
+  const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.22, 24), new THREE.MeshStandardMaterial({ color: 0x2b2a2c, roughness: 0.4, metalness: 0.5 }));
+  weight.position.set(0, 0.22, 0.14); arm.add(weight);
+  arm.rotation.z = 0.08;
+  // the start button, in the pink of the Originals wave
+  const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 32), new THREE.MeshStandardMaterial({ color: 0xE4007C, roughness: 0.35 }));
+  btn.rotation.x = Math.PI / 2; btn.position.set(-1.45, -1.12, 0.19); g.add(btn);
+  deckRecord = new THREE.Group(); deckRecord.position.set(-0.42, 0.02, 0.29); g.add(deckRecord);
+  return g;
+}
+
+if (renderer) {
+  materials();
+  SONGS.forEach((s, i) => {
+    const r = makeRecord(s, i); r.visible = false; shelf.push(r); scene.add(r);
+    const sl = makeSleeve(s, i); sl.visible = false; sleeves.push(sl); scene.add(sl);
+  });
+  deck = makeDeck(); scene.add(deck);
+}
+
+/* =====================================================================
+   LAYOUT AND MOTION: one continuous position along the shelf
+   ===================================================================== */
+let deckY = 0, view = 'records', vmix = 0, pos = 0, target = 0, cur = -1, W = 1, H = 1, halfW = 1, halfH = 1, phone = false;
+function resize() {
+  if (!renderer) return;
+  W = stage.clientWidth; H = stage.clientHeight; phone = W < 720;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H;
+  camera.fov = phone ? 40 : 28;
+  camera.updateProjectionMatrix();
+  halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z; halfW = halfH * camera.aspect;
+  // the turntable sits low, just right of centre, tipped towards you so its platter and arm show
+  deck.position.set(phone ? 0 : halfW * 0.26, phone ? -halfH * 0.3 : -halfH * 0.58, 1.2);
+  deckY = deck.position.y;
+  deck.rotation.set(-1.08, 0, 0.1);
+  deck.scale.setScalar(phone ? 0.3 : Math.min(0.42, halfW / 6.4));
+}
+const tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+function placeRecord(o, d) {
+  const a = Math.abs(d), f = Math.min(1, a), sg = d < 0 ? -1 : 1;
+  // the record in front, big and central; the next ones climb away to the right, the ones
+  // already passed sink back behind it (never over the title)
+  const X0 = phone ? 0 : halfW * 0.02, Y0 = phone ? 0.5 : 0.4, sc = phone ? 0.74 : 1.08;
+  const x = d < 0 ? d * 0.42 : d * 1.45 + f * 0.45;
+  o.position.set(X0 + x * sc, Y0 + (d < 0 ? d * 0.12 : d * 0.5 - a * a * 0.02) * sc, d < 0 ? d * 2.6 : -a * 1.15);
+  tmpE.set(0.2 + f * 0.1, -0.42 - d * 0.05, 0.02);
+  o.quaternion.setFromEuler(tmpE);
+  o.scale.setScalar(sc);
+}
+function placeSleeve(o, d) {
+  const a = Math.abs(d), f = Math.min(1, a), sg = d < 0 ? -1 : 1;
+  const X0 = phone ? 0 : halfW * 0.16, Y0 = phone ? -0.1 : 0, sc = phone ? 0.7 : 0.82;
+  o.position.set(X0, Y0 + (-d * 0.2 - sg * f * 1.25) * sc, -a * 0.06 + (1 - f) * 0.7);
+  tmpE.set(-0.3 - f * 0.95, 0, 0);
+  o.quaternion.setFromEuler(tmpE);
+  o.scale.setScalar(sc);
+}
+
+let flying = null, playing = -1, isPlaying = false, armTo = 0.08;
+const t0 = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  pos += (target - pos) * (reduce ? 1 : 0.12);
+  if (Math.abs(target - pos) < 0.0005) pos = target;
+  const r = Math.round(pos);
+  if (r !== cur) show(r);
+  $('#thumb').style.transform = `translateY(${((pos / Math.max(1, N - 1)) * ($('#rail').clientHeight - 18)).toFixed(1)}px)`;
+  if (!renderer) return;
+  vmix += ((view === 'sleeves' ? 1 : 0) - vmix) * (reduce ? 1 : 0.12);
+  const lo = Math.floor(pos - 6), hi = Math.ceil(pos + 6);
+  for (let i = 0; i < N; i++) {
+    const rec = shelf[i], sl = sleeves[i], near = i >= lo && i <= hi;
+    const d = i - pos;
+    rec.visible = near && vmix < 0.98 && flying !== i && d > -2.5;
+    sl.visible = near && vmix > 0.02;
+    if (rec.visible) {
+      placeRecord(rec, d);
+      if (vmix > 0) { rec.position.y -= vmix * 3; rec.scale.multiplyScalar(1 - vmix * 0.5); }
+      if (!reduce) rec.userData.spin.rotation.z -= Math.abs(d) < 0.5 ? 0.004 : 0.0015;
+      setLabel(rec, SONGS[i], Math.abs(d) < 1.2);
+    }
+    if (sl.visible) {
+      placeSleeve(sl, d);
+      if (vmix < 1) { sl.position.y += (1 - vmix) * 3; }
+      setCover(sl, SONGS[i], Math.abs(d) < 1.2);
+    }
+  }
+  // the turntable: the arm swings in when a record is on, the record turns at 33 1/3
+  arm.rotation.z += (armTo - arm.rotation.z) * 0.06;
+  deck.position.y = deckY - vmix * halfH * 1.2;   // the sleeves need the room: the turntable steps down out of view
+  if (isPlaying && deckRecord.children[0] && !reduce) deckRecord.children[0].userData.spin.rotation.z -= 0.058;
+  scene.background.lerp(tint, 0.03);
+  renderer.render(scene, camera);
+}
+const tint = PAPER.clone();
+
+/* =====================================================================
+   THE RECORD IN FRONT
+   ===================================================================== */
+const PLATS = [['spotify', 'Spotify'], ['apple', 'Apple Music'], ['jiosaavn', 'JioSaavn'], ['youtube', 'YouTube']];
+function show(i) {
+  cur = i;
+  const s = SONGS[i];
+  $('#title').textContent = s.title;
+  $('#by').textContent = by(s);
+  $('#line').textContent = s.line || '';
+  $('#plats').innerHTML = PLATS.filter((p) => s[p[0]]).map((p) => `<a href="${esc(s[p[0]])}" target="_blank" rel="noopener">${p[1]}</a>`).join('') +
+    `<a class="more" href="../#${esc(s.id)}">About the song</a>`;
+  document.documentElement.style.setProperty('--glow', s._glow);
+  tint.copy(PAPER).lerp(new THREE.Color(s._glow), 0.07);
+  $('#railtag').textContent = s.genre + ' · ' + s.language;
+  $('#prev').disabled = i === 0; $('#next').disabled = i === N - 1;
+  stage.setAttribute('aria-label', `${s.title}, by ${by(s)}. Record ${''}on the shelf: use the arrow keys for the next one, Enter to play`);
+  syncPlay();
+  history.replaceState(null, '', location.pathname + location.search + '#' + s.id);
+}
+function goTo(i, user) {
+  target = clamp(Math.round(i), 0, N - 1);
+  if (reduce) pos = target;
+  if (user) count('originals/records/move');
+}
+
+/* ---------- moving along: wheel, drag, keys, the rail, a click on a record ---------- */
+let wheelT = 0, acc = 0;
+addEventListener('wheel', (e) => {
+  if (!$('#list').hidden || e.target.closest('.player')) return;
+  e.preventDefault();
+  acc += (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 30 : 1);
+  if (Math.abs(acc) >= 60) { target = clamp(Math.round(target) + (acc > 0 ? 1 : -1), 0, N - 1); acc = 0; if (reduce) pos = target; }
+  clearTimeout(wheelT); wheelT = setTimeout(() => { acc = 0; }, 180);
+}, { passive: false });
+let drag = null, dragStart = 0, moved = false;
+stage.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; dragStart = target; moved = false; });
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+  const d = view === 'records' ? (Math.abs(dx) > Math.abs(dy) ? -dx : dy) : -dy;
+  if (Math.abs(d) > 6) moved = true;
+  if (moved) { target = clamp(dragStart + d / (view === 'records' ? 200 : 110), 0, N - 1); if (reduce) pos = target; }
+});
+addEventListener('pointerup', (e) => {
+  if (!drag) return;
+  drag = null;
+  if (moved) { target = clamp(Math.round(target), 0, N - 1); return; }
+  if (!renderer || !e.target.closest('#stage')) return;
+  const hit = pick(e.clientX, e.clientY);
+  if (hit == null) return;
+  if (hit === cur && Math.abs(pos - cur) < 0.2) togglePlay(); else goTo(hit, true);
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(x, y) {
+  const r = stage.getBoundingClientRect();
+  ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const list = (view === 'records' ? shelf : sleeves).filter((o) => o.visible);
+  const hits = ray.intersectObjects(list, true);
+  for (const h of hits) { let o = h.object; while (o && o.userData.i == null) o = o.parent; if (o) return o.userData.i; }
+  return null;
+}
+stage.addEventListener('pointermove', (e) => { if (!drag && renderer) stage.style.cursor = pick(e.clientX, e.clientY) != null ? 'pointer' : ''; });
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input') || !$('#list').hidden) return;
+  if (e.key === '/') { e.preventDefault(); openList(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goTo(target + 1, true); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goTo(target - 1, true); }
+  else if (e.key === 'Home') { e.preventDefault(); goTo(0, true); }
+  else if (e.key === 'End') { e.preventDefault(); goTo(N - 1, true); }
+  else if ((e.key === 'Enter' || e.key === ' ') && (e.target === stage || e.target === document.body)) { e.preventDefault(); togglePlay(); }
+});
+$('#prev').addEventListener('click', () => goTo(target - 1, true));
+$('#next').addEventListener('click', () => goTo(target + 1, true));
+$('#rail').addEventListener('click', (e) => { const r = $('#rail').getBoundingClientRect(); goTo(((e.clientY - r.top) / r.height) * (N - 1), true); });
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+  view = b.dataset.view; document.body.dataset.view = view;
+  document.querySelectorAll('.seg button').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  count('originals/records/view-' + view);
+}));
+
+/* =====================================================================
+   THE TURNTABLE AND THE OFFICIAL PLAYER
+   ===================================================================== */
+let yt = null, ytReady = null;
+const player = $('#player');
+function loadYT() {
+  if (ytReady) return ytReady;
+  ytReady = new Promise((res) => {
+    if (window.YT && window.YT.Player) { res(); return; }
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(); };
+    const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true; document.head.appendChild(sc);
+  });
+  return ytReady;
+}
+const spotifyId = (u) => { const m = /track\/([A-Za-z0-9]+)/.exec(u || ''); return m ? m[1] : ''; };
+const playable = (s) => !!(s && (s.yt || spotifyId(s.spotify)));
+function syncPlay() {
+  const s = SONGS[cur], on = playing === cur && isPlaying;
+  document.body.classList.toggle('is-playing', isPlaying);
+  $('#play').classList.toggle('on', on);
+  $('#play span').textContent = on ? 'Pause' : playing === cur ? 'Resume' : (s && !s.yt && s.spotify ? 'Play on Spotify' : 'Play');
+  $('#play').disabled = !playable(s);
+}
+function setPlaying(on) { isPlaying = on; armTo = playing >= 0 ? (on ? 0.62 : 0.5) : 0.08; syncPlay(); }
+
+// the record leaves the shelf and settles on the platter
+function fly(i, done) {
+  if (!renderer || reduce || view !== 'records') { done(); return; }
+  const src = shelf[i];
+  const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3();
+  src.updateMatrixWorld(); src.matrixWorld.decompose(p0, q0, s0);
+  const p1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), s1 = new THREE.Vector3();
+  deckRecord.updateMatrixWorld(); deckRecord.matrixWorld.decompose(p1, q1, s1);
+  const f = makeRecord(SONGS[i], i); f.userData.label = null; setLabel(f, SONGS[i], true);
+  f.userData.spin.rotation.z = src.userData.spin.rotation.z;
+  scene.add(f); flying = i;
+  const t0 = performance.now(), D = 1000;
+  (function step(now) {
+    const t = clamp((now - t0) / D, 0, 1), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    f.position.lerpVectors(p0, p1, e); f.position.z += Math.sin(Math.PI * t) * 0.9;
+    f.quaternion.slerpQuaternions(q0, q1, e);
+    f.scale.lerpVectors(s0, s1, e);
+    if (t < 1) requestAnimationFrame(step);
+    else { scene.remove(f); flying = null; done(f); }
+  })(t0);
+}
+function putOnDeck(i, rec) {
+  deckRecord.clear();
+  const r = rec || makeRecord(SONGS[i], i);
+  r.position.set(0, 0, 0); r.quaternion.identity(); r.scale.setScalar(1);
+  if (!rec) setLabel(r, SONGS[i], true);
+  deckRecord.add(r);
+}
+function play(i) {
+  const s = SONGS[i];
+  if (!playable(s)) return;
+  count('originals/records/play/' + s.id);
+  armTo = 0.08;
+  const start = (rec) => {
+    playing = i;
+    if (renderer) putOnDeck(i, rec);
+    player.hidden = false; document.body.classList.add('has-player');
+    $('#p-title').textContent = s.title; $('#p-by').textContent = by(s);
+    player.style.setProperty('--glow', s._glow);
+    armTo = 0.5;
+    if (s.yt) {
+      $('#spv').hidden = true; $('#spv').innerHTML = ''; player.classList.remove('sp');
+      const yv = document.getElementById('ytv'); if (yv) yv.hidden = false;
+      loadYT().then(() => {
+        if (playing !== i) return;
+        if (!yt) {
+          yt = new YT.Player('ytv', {
+            videoId: s.yt, width: '100%', height: '100%',
+            playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+            events: {
+              onReady: (e) => e.target.playVideo(),
+              onStateChange: (e) => {
+                if (e.data === 1) setPlaying(true);
+                else if (e.data === 2) setPlaying(false);
+                else if (e.data === 0) { setPlaying(false); if (playing < N - 1) { const nx = playing + 1; goTo(nx); setTimeout(() => play(nx), 900); } }
+              }
+            }
+          });
+        } else yt.loadVideoById(s.yt);
+      });
+    } else {
+      if (yt && yt.pauseVideo) yt.pauseVideo();
+      const yv = document.getElementById('ytv'); if (yv) yv.hidden = true;
+      player.classList.add('sp');
+      const sp = $('#spv'); sp.hidden = false;
+      sp.innerHTML = `<iframe title="Spotify player: ${esc(s.title)}" src="https://open.spotify.com/embed/track/${spotifyId(s.spotify)}?utm_source=artium-originals" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+      setPlaying(true);
+    }
+    syncPlay();
+  };
+  if (renderer && deckRecord.children.length) deckRecord.clear();
+  fly(i, start);
+}
+function togglePlay() {
+  if (playing === cur && yt && SONGS[cur].yt) { if (isPlaying) yt.pauseVideo(); else yt.playVideo(); return; }
+  if (playing === cur) return;
+  play(cur);
+}
+$('#play').addEventListener('click', togglePlay);
+$('#p-close').addEventListener('click', () => {
+  if (yt && yt.stopVideo) yt.stopVideo();
+  $('#spv').innerHTML = '';
+  player.hidden = true; document.body.classList.remove('has-player');
+  if (renderer) deckRecord.clear();
+  playing = -1; setPlaying(false);
+});
+
+/* =====================================================================
+   ALL SONGS
+   ===================================================================== */
+const list = $('#list'), q = $('#q'), songsEl = $('#songs');
+let lastFocus = null;
+songsEl.innerHTML = SONGS.map((s, i) => `<li data-i="${i}" data-n="${esc(norm(s.title + ' ' + by(s) + ' ' + (s.singers || []).join(' ') + ' ' + s.language + ' ' + s.genre))}"><button type="button"><img src="${UP}${esc(s.thumb || s.art)}" alt="" loading="lazy"><b>${esc(s.title)}</b> <span>${esc(by(s))}</span><small>${esc(s.language)}</small></button></li>`).join('') +
+  '<li class="none" hidden>Nothing by that name yet.</li>';
+songsEl.querySelectorAll('li[data-i] button').forEach((b) => b.addEventListener('click', () => { closeList(); goTo(+b.parentNode.dataset.i, true); count('originals/records/list-pick'); }));
+function filter() {
+  const words = norm(q.value.trim()).split(/\s+/).filter(Boolean);
+  let any = false;
+  songsEl.querySelectorAll('li[data-i]').forEach((li) => { const ok = words.every((w) => li.dataset.n.includes(w)); li.hidden = !ok; any = any || ok; });
+  songsEl.querySelector('.none').hidden = any;
+}
+q.addEventListener('input', filter);
+q.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const f = songsEl.querySelector('li[data-i]:not([hidden]) button'); if (f) f.click(); }
+  if (e.key === 'Escape') { if (q.value) { q.value = ''; filter(); } else closeList(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); const f = songsEl.querySelector('li[data-i]:not([hidden]) button'); if (f) f.focus(); }
+});
+list.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.body.classList.contains('flat')) closeList(); });
+function openList() {
+  lastFocus = document.activeElement;
+  list.hidden = false; requestAnimationFrame(() => list.classList.add('on'));
+  songsEl.querySelectorAll('li').forEach((li) => li.classList.toggle('cur', +li.dataset.i === cur));
+  setTimeout(() => q.focus(), 60);
+}
+function closeList() {
+  if (document.body.classList.contains('flat')) return;
+  list.classList.remove('on');
+  setTimeout(() => { list.hidden = true; }, 350);
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$('#all').addEventListener('click', openList);
+$('#l-close').addEventListener('click', closeList);
+
+/* ---------- start ---------- */
+const fromHash = () => { const i = byId[decodeURIComponent(location.hash.slice(1))]; return i == null ? null : i; };
+const first = fromHash();
+pos = target = first == null ? 0 : first;
+addEventListener('hashchange', () => { const i = fromHash(); if (i != null && i !== cur) goTo(i); });
+addEventListener('resize', resize);
+resize();
+if (!renderer) { list.hidden = false; list.classList.add('on'); }
+requestAnimationFrame(frame);
