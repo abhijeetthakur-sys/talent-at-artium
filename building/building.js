@@ -161,6 +161,7 @@ function hot(k, on, from) {
 }
 function ignite() {
   if (reduce) return;
+  if (!outside.classList.contains('ready')) { if (!ignite.waiting) { ignite.waiting = true; new MutationObserver((m, o) => { if (outside.classList.contains('ready')) { o.disconnect(); ignite.waiting = false; if (LIT(phase)) ignite(); } }).observe(outside, { attributes: true, attributeFilter: ['class'] }); } return; }   // the neon comes on once the scene is in
   [signs.roof, ...ORDER.map((k) => signs[k])].forEach((s, i) => {
     s.classList.remove('ignite'); void s.offsetWidth;
     s.style.setProperty('--d', (0.25 + i * 0.32 + Math.random() * 0.25).toFixed(2) + 's');
@@ -182,14 +183,13 @@ function ignite() {
 let s = 1, tx = 0, ty = 0, pan = null, mx = 0, my = 0, px = 0, py = 0;
 function fit() {
   const vw = innerWidth, vh = innerHeight;
-  // phones show a band of the building; every other window is filled edge to edge (a tall
-  // desktop window crops the sides around the building instead of leaving bands above and below)
-  const portrait = vw / vh < 1 && vw < 720;
-  s = portrait ? Math.max(vw / 1180, (vh * 0.6) / H) : Math.max(vw / W, vh / H) * 1.02;
+  // every window is filled edge to edge; a narrow one crops the sides around the building,
+  // and the pointer (or a finger dragging) looks along it
+  s = Math.max(vw / W, vh / H) * 1.02;
   const ww = W * s, hh = H * s;
   const minX = vw - ww;
-  tx = pan == null ? clamp(vw / 2 - 800 * s, minX, 0) : clamp(pan, minX, 0);
-  ty = portrait ? (vh - hh) / 2 - vh * 0.02 : (vh - hh) * 0.35;
+  tx = pan == null ? clamp(vw / 2 - (vw < 720 ? 880 : 800) * s, minX, 0) : clamp(pan, minX, 0);
+  ty = (vh - hh) * 0.35;
   place();
   photo.size(s);
   fitRoom();
@@ -250,7 +250,11 @@ function toward(k) {
   const b = OUTSIDE.rooms[k].window, vw = innerWidth, vh = innerHeight;
   const cx = tx + px + (b.x + b.w / 2) * s, cy = ty + py + (b.y + b.h / 2) * s;
   const gx = cx + (vw / 2 - cx) * 0.3, gy = cy + (vh / 2 - cy) * 0.3;   // the window drifts a little towards the middle
-  return `translate(${(gx - LEAN * cx).toFixed(1)}px,${(gy - LEAN * cy).toFixed(1)}px) scale(${LEAN})`;
+  // keep the picture covering the screen while it leans (a window at the edge would otherwise pull in a black strip)
+  const L0 = tx + px, T0 = ty + py, L1 = L0 + W * s, T1 = T0 + H * s;
+  const fitX = (v) => (L0 <= 0 && L1 >= vw ? clamp(v, vw - LEAN * L1, -LEAN * L0) : v);
+  const fitY = (v) => (T0 <= 0 && T1 >= vh ? clamp(v, vh - LEAN * T1, -LEAN * T0) : v);
+  return `translate(${fitX(gx - LEAN * cx).toFixed(1)}px,${fitY(gy - LEAN * cy).toFixed(1)}px) scale(${LEAN})`;
 }
 async function enter(k, ev, push = true) {
   if (inRoom || busy) return;

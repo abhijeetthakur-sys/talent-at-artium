@@ -19,6 +19,7 @@
 <a class="skiplink" href="#dock">Skip to the rooms</a>
 
 <main class="outside" id="outside" data-phase="night">
+  <script>(function(){var h=new Date().getHours()+new Date().getMinutes()/60;document.getElementById("outside").dataset.phase=h>=5&&h<11?"morning":h>=11&&h<17?"afternoon":h>=17&&h<19.5?"evening":"night";})();</script>
   <div class="backdrop" id="backdrop" aria-hidden="true"></div>
   <div class="viewport" id="viewport">
     <div class="world" id="world">
