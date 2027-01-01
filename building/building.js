@@ -182,11 +182,13 @@ function ignite() {
 let s = 1, tx = 0, ty = 0, pan = null, mx = 0, my = 0, px = 0, py = 0;
 function fit() {
   const vw = innerWidth, vh = innerHeight;
-  const portrait = vw / vh < 1;
+  // phones show a band of the building; every other window is filled edge to edge (a tall
+  // desktop window crops the sides around the building instead of leaving bands above and below)
+  const portrait = vw / vh < 1 && vw < 720;
   s = portrait ? Math.max(vw / 1180, (vh * 0.6) / H) : Math.max(vw / W, vh / H) * 1.02;
   const ww = W * s, hh = H * s;
   const minX = vw - ww;
-  tx = pan == null ? (portrait ? vw / 2 - 800 * s : minX / 2) : clamp(pan, minX, 0);
+  tx = pan == null ? clamp(vw / 2 - 800 * s, minX, 0) : clamp(pan, minX, 0);
   ty = portrait ? (vh - hh) / 2 - vh * 0.02 : (vh - hh) * 0.35;
   place();
   photo.size(s);
@@ -200,7 +202,10 @@ if (!reduce) {
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; } });
   (function drift(t) {
     const wob = Math.sin(t / 5200) * 3, wob2 = Math.cos(t / 7100) * 2;
-    px += (-mx * 14 + wob - px) * 0.05; py += (-my * 8 + wob2 - py) * 0.05;
+    // when the building is wider than the window, the pointer looks along it (no hidden rooms)
+    const over = W * s - innerWidth, look = over > 2 && pan == null && room.hidden ? clamp(-mx * 2.2, -1, 1) * over / 2 : 0;
+    px += (-mx * 14 + look + wob - px) * 0.05; py += (-my * 8 + wob2 - py) * 0.05;
+    if (over > 2) px = clamp(px, -over - tx, -tx);
     if (room.hidden) place(); else placeRoom();
     requestAnimationFrame(drift);
   })(0);

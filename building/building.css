@@ -214,7 +214,7 @@ a { text-decoration: none; }
 .back:hover { background: rgba(30,26,34,.8); }
 .back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-.panel { position: absolute; z-index: 2; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-46%); width: min(430px, calc(100vw - 32px)); max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; }
+.panel { position: absolute; z-index: 2; left: calc(clamp(16px, 4vw, 64px) - 8px); top: 50%; transform: translateY(-46%); width: min(446px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px 16px 8px 8px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; }
 .panel > * { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .8s var(--ease); }
 .room.on .panel > * { opacity: 1; transform: none; }
 .room.on .panel > *:nth-child(2) { transition-delay: .08s; } .room.on .panel > *:nth-child(3) { transition-delay: .16s; } .room.on .panel > *:nth-child(4) { transition-delay: .24s; } .room.on .panel > *:nth-child(5) { transition-delay: .32s; }
