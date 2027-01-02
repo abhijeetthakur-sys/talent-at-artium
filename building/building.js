@@ -124,7 +124,7 @@ function buildOutside() {
   roof.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAbout(); } });
   const roofTip = (on) => { roof.classList.toggle('hot', on); if (!on || !matchMedia('(hover: hover)').matches) { tip.classList.remove('on'); return; } showTip(roof.getBoundingClientRect(), '<em>Artium Academy</em><b>Talent at Artium</b><span>Who we are, and what happens in each room.</span>'); };
   roof.addEventListener('pointerenter', () => roofTip(true)); roof.addEventListener('pointerleave', () => roofTip(false));
-  roof.addEventListener('focus', () => roofTip(true)); roof.addEventListener('blur', () => roofTip(false));
+  roof.addEventListener('focus', () => { if (roof.matches(':focus-visible')) roofTip(true); }); roof.addEventListener('blur', () => roofTip(false));
   ORDER.forEach((k) => {
     const { sign: sg, window: wb } = OUTSIDE.rooms[k];
     const g = document.createElement('div');
@@ -151,7 +151,7 @@ function buildOutside() {
     const k = el.dataset.room;
     el.addEventListener('pointerenter', () => hot(k, true, el));
     el.addEventListener('pointerleave', () => hot(k, false));
-    el.addEventListener('focus', () => hot(k, true, el));
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) hot(k, true, el); });   // keyboard focus only: focus handed back after leaving a room must not bring the card back
     el.addEventListener('blur', () => hot(k, false));
     el.addEventListener('click', (e) => { if (dragged) return; enter(k, e); });
   });
@@ -192,6 +192,9 @@ function ignite() {
     buzz();
   }, 9000 + Math.random() * 12000);
 })();
+
+// a press anywhere puts the descriptor away (it is only ever a hint)
+addEventListener('pointerdown', () => { tip.classList.remove('on'); document.querySelectorAll('.hot').forEach((e) => e.classList.remove('hot')); }, true);
 
 /* ---------------- about: the card behind the TALENT sign ---------------- */
 const about = $('#about');
@@ -334,6 +337,7 @@ function show(moving) {
 function leave() {
   if (!inRoom) return;
   const k = inRoom; inRoom = null;
+  tip.classList.remove('on'); hot(k, false);
   room.classList.remove('on');
   room.classList.add('leaving');
   outside.inert = false;
