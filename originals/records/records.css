@@ -1,7 +1,7 @@
-/* Artium Originals, on record: the listening room. Archivo only.
-   A light room on a dotted ground (the ground and its dots are drawn in 3D, so the camera can move
-   through them); the page around it is quiet type on paper: the spec of the release in front top left,
-   the shelf's order on the right, the deck at the bottom (play, what's on, format filter). */
+/* Artium Originals, the listening room. Archivo only.
+   A light room on a dotted ground (the ground and its dots are drawn in 3D); the page around it is quiet
+   type on paper: the spec of the disc in front top left, the shelf's order on the right (the About sheet
+   slides over it), the deck at the bottom (play, what's on, time, volume, seek). */
 :root { --ink: #161415; --mute: rgba(22,20,21,.52); --faint: rgba(22,20,21,.34); --hair: rgba(22,20,21,.12); --paper: #e9e8e4; --card: rgba(251,250,247,.86); --pink: #E4007C; --glow: #8a5cf0; --display: 'Archivo', system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--display); -webkit-font-smoothing: antialiased; }
@@ -42,6 +42,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 
 /* the release in front: a small spec sheet */
 .spec { position: absolute; left: clamp(16px, 3vw, 36px); top: clamp(76px, 11vh, 104px); z-index: 20; width: 262px; }
+.kick { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
 .spec h1 { margin: 0 0 16px; font-weight: 800; font-stretch: 125%; font-size: 26px; line-height: .92; letter-spacing: -.01em; text-transform: uppercase; }
 .tbl { margin: 0; border-radius: 10px; background: var(--card); box-shadow: inset 0 0 0 1px var(--hair), 0 14px 30px -24px rgba(0,0,0,.45); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 12px; }
 .tbl div { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--hair); }
@@ -49,6 +50,9 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .tbl dt { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); padding-top: 2px; }
 .tbl dd { margin: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tbl .t dd { font-weight: 700; font-size: 13px; white-space: normal; }
+.aboutbtn { display: inline-flex; align-items: center; gap: 7px; margin: 12px 0 0; height: 32px; padding: 0 13px 0 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--ink); color: #f5f3ee; transition: transform .2s; }
+.aboutbtn:hover { transform: translateY(-1px); }
+.aboutbtn svg { width: 15px; height: 15px; }
 .plats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 2px 0; font-size: 12px; }
 .plats a { color: var(--mute); border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
 .plats a:hover { color: var(--ink); border-color: currentColor; }
@@ -67,6 +71,31 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .queue li.on em { color: var(--pink); }
 body.has-player .queue { max-height: calc(100vh - 430px); }
 
+/* about the song: a sheet over the shelf's order, so the song keeps playing */
+.about { position: absolute; right: clamp(16px, 3vw, 36px); top: 76px; bottom: 112px; z-index: 35; width: min(380px, calc(100vw - 32px)); display: flex; flex-direction: column; border-radius: 14px; background: rgba(251,250,247,.96); box-shadow: inset 0 0 0 1px var(--hair), 0 30px 60px -30px rgba(0,0,0,.45); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; transform: translateX(16px); transition: opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); }
+.about.on { opacity: 1; transform: none; }
+.about[hidden] { display: none; }
+.ahead { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px 18px; }
+.ahead .k { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+.abody { overflow: auto; padding: 4px 18px 20px; }
+.abody img { display: block; width: 100%; height: auto; border-radius: 8px; background: #ddd9d2; }
+.abody h2 { margin: 16px 0 2px; font-weight: 800; font-stretch: 110%; font-size: 24px; line-height: 1.05; letter-spacing: -.015em; }
+.a-by { margin: 0; font-size: 15px; color: var(--mute); }
+.a-line { margin: 14px 0 0; font-size: 14px; line-height: 1.45; font-weight: 600; }
+.a-text { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: rgba(22,20,21,.75); }
+.a-text:empty, .a-line:empty { display: none; }
+.a-cred { margin: 16px 0 0; font-size: 12.5px; }
+.a-cred div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--hair); }
+.a-cred dt { color: var(--faint); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding-top: 2px; }
+.a-cred dd { margin: 0; }
+.a-plats { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
+.a-plats a { height: 30px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 99px; font-size: 12px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--hair); }
+.a-plats a:hover { background: #fff; }
+.a-out { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; }
+.a-out a { font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--hair); padding-bottom: 8px; }
+.a-out a:hover { color: var(--pink); }
+.a-out a[hidden] { display: none; }
+
 /* the 3D room fills the window */
 .stage { position: absolute; inset: 0; z-index: 10; touch-action: none; cursor: grab; outline: none; }
 .stage.dragging { cursor: grabbing; }
@@ -81,12 +110,6 @@ body.has-player .queue { max-height: calc(100vh - 430px); }
 .ring .tag { position: absolute; left: 86%; top: 84%; white-space: nowrap; padding: 6px 11px; border-radius: 99px; background: var(--ink); color: #f5f3ee; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
-/* the camera's tour while a song starts */
-.cap { position: absolute; left: clamp(16px, 3vw, 36px); top: 50%; z-index: 21; margin: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; pointer-events: none; }
-.cap.on { opacity: 1; transform: none; }
-.cap i { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 4px rgba(228,0,124,.14); }
-body.touring .spec, body.touring .queue, body.touring .hint { opacity: 0; pointer-events: none; }
-.spec, .queue, .hint { transition: opacity .5s ease; }
 
 /* the deck at the bottom */
 .dock { position: absolute; left: 50%; bottom: clamp(14px, 3vh, 26px); z-index: 20; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(760px, calc(100vw - 32px)); }
@@ -108,11 +131,18 @@ body.touring .spec, body.touring .queue, body.touring .hint { opacity: 0; pointe
 .nav button:hover { color: var(--ink); background: rgba(22,20,21,.05); }
 .nav button:disabled { opacity: .3; cursor: default; background: none; }
 .nav svg { width: 15px; height: 15px; }
-.seg { flex: none; display: flex; padding: 3px; border-radius: 99px; background: rgba(22,20,21,.05); }
-.seg button { height: 30px; padding: 0 12px; border-radius: 99px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); transition: background .25s, color .25s; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: #f5f3ee; }
-.prog { position: absolute; left: 60px; right: 22px; bottom: 0; height: 2px; }
-.prog b { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: var(--pink); }
+.vol { display: flex; align-items: center; gap: 6px; color: var(--mute); }
+.vol svg { width: 17px; height: 17px; flex: none; }
+.vol input { width: 74px; accent-color: var(--ink); }
+.vol.off { opacity: .35; pointer-events: none; }
+.ab { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--mute); }
+.ab:hover { color: var(--ink); background: rgba(22,20,21,.05); }
+.ab svg { width: 18px; height: 18px; }
+.seek { position: absolute; left: 60px; right: 26px; bottom: 0; height: 9px; cursor: pointer; }
+.seek::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--hair); }
+.seek b { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; transform-origin: 0 50%; transform: scaleX(0); background: var(--pink); }
+.seek:hover::before, .seek:hover b { height: 4px; }
+body:not(.has-player) .seek { display: none; }
 
 /* the official player: always visible while it plays */
 .player { position: fixed; left: clamp(16px, 3vw, 36px); bottom: clamp(14px, 3vh, 26px); z-index: 40; width: 248px; border-radius: 12px; overflow: hidden; background: #0c0b0b; box-shadow: 0 24px 60px -28px rgba(0,0,0,.7), 0 0 0 1px var(--hair); animation: up .5s cubic-bezier(.2,.8,.2,1); }
@@ -162,15 +192,16 @@ body.flat #l-close { display: none; }
   .hint { display: none; }
   .dock { bottom: 10px; width: calc(100vw - 20px); }
   .deck { height: auto; flex-wrap: wrap; border-radius: 22px; padding: 9px 9px 9px; row-gap: 8px; }
-  .time { display: none; }
-  .seg { order: 5; width: 100%; justify-content: space-between; }
-  .seg button { flex: 1; }
-  .prog { left: 18px; right: 18px; }
+  .deck { flex-wrap: nowrap; height: 58px; border-radius: 99px; }
+  .time, .vol { display: none; }
+  .seek { left: 24px; right: 24px; }
+  .about { top: 64px; bottom: 80px; right: 10px; width: calc(100vw - 20px); }
+  body.has-player .about { top: 222px; }
+  .aboutbtn { display: none; }
+  .tbl div:not(.t):not(:nth-child(2)) { display: none; }
   .player { left: auto; right: 10px; width: 156px; bottom: auto; top: 124px; }
-  .cap { top: auto; bottom: 150px; left: 50%; transform: translate(-50%, 8px); }
-  .cap.on { transform: translateX(-50%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .list, .player, .load, .cap { transition: none; animation: none; }
+  .list, .player, .load, .about { transition: none; animation: none; }
   .ring svg { animation: none; }
 }

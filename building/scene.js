@@ -76,7 +76,7 @@ export const ROOMS = {
     search: 'originals',
     options: [
       { label: 'Enter Originals', sub: 'Artium’s own label' },
-      { label: 'Explore the songs', sub: 'Every release, on record', go: 'records/' },
+      { label: 'Explore the songs', sub: 'Every release, in the listening room', go: 'records/' },
       { label: 'Meet the artists', sub: 'The voices on the label', go: '#artists' }
     ]
   },
