@@ -4,60 +4,74 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>On record · Artium Originals</title>
-<meta name="description" content="Every Artium Originals release, on record. Pick one, put it on the turntable, and hear it.">
+<meta name="description" content="Every Artium Originals release on a shelf of discs, tapes and records. Pick one, put it in the player, and hear it.">
 <meta property="og:title" content="Artium Originals, on record">
-<meta property="og:description" content="Every release from Artium Academy's own label, on record.">
-<meta name="theme-color" content="#0f0c0d">
+<meta property="og:description" content="Every release from Artium Academy's own label, on a shelf of discs, tapes and records.">
+<meta name="theme-color" content="#e9e8e4">
 <link rel="icon" type="image/svg+xml" href="../../img/brand/artium-crest.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.youtube.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet" data-taa-font>
-<script src="../../avenues.js" data-avenue="originals" data-pill="off" data-outside-at="br" data-arrive-to=".brand img"></script>
+<script src="../../avenues.js" data-avenue="originals" data-pill="off" data-arrive-to=".brand img"></script>
 <script src="../releases.js"></script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
 <link rel="stylesheet" href="records.css">
 </head>
-<body data-view="records">
+<body>
 <a class="skiplink" href="#list">Skip to the list of songs</a>
 
+<div class="load" id="load" aria-hidden="true"><span>On record</span><b id="loadn">0</b><i><b id="loadbar"></b></i></div>
+
 <header class="bar">
-  <a class="brand" href="../" aria-label="Artium Originals, the label's home"><img src="../../img/brand/originals-logo-white.png" alt="" width="1125" height="493"></a>
-  <nav aria-label="Views">
-    <button class="chip" id="all" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>All songs</button>
-    <div class="seg" role="group" aria-label="Show as">
-      <button type="button" data-view="records" aria-pressed="true"><i class="ico-rec" aria-hidden="true"></i>Records</button>
-      <button type="button" data-view="sleeves" aria-pressed="false"><i class="ico-sl" aria-hidden="true"></i>Sleeves</button>
-    </div>
+  <a class="brand" href="../" aria-label="Artium Originals, the label's home"><img src="../../img/brand/originals-logo-black.png" alt="" width="1125" height="493"></a>
+  <nav aria-label="Site">
+    <button class="chip" id="all" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>All songs</span></button>
+    <a class="chip taa" href="../../building/" aria-haspopup="dialog" aria-label="Talent at Artium: back to the building" data-taa-open><span class="taa-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Talent at Artium</span></a>
   </nav>
 </header>
 
 <main class="room" id="room">
-  <div class="light" aria-hidden="true"></div>
-  <section class="now" aria-live="polite" aria-atomic="true">
-    <h1 id="title"></h1>
-    <p class="by" id="by"></p>
-    <p class="line" id="line"></p>
+  <section class="spec" aria-live="polite" aria-atomic="true">
+    <h1>On<br>record</h1>
+    <dl class="tbl">
+      <div class="t"><dt>Song</dt><dd id="t-title"></dd></div>
+      <div><dt>Artist</dt><dd id="t-by"></dd></div>
+      <div><dt>Format</dt><dd id="t-kind"></dd></div>
+      <div><dt>Language</dt><dd id="t-lang"></dd></div>
+      <div><dt>Genre</dt><dd id="t-genre"></dd></div>
+    </dl>
     <p class="plats" id="plats"></p>
   </section>
 
-  <div class="acts" role="group" aria-label="Play and move along the shelf">
-    <button class="play" id="play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><span>Play</span></button>
-    <button class="nav" id="prev" type="button" aria-label="Previous record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button class="nav" id="next" type="button" aria-label="Next record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <aside class="queue" aria-label="The shelf, in order"><ol id="queue"></ol></aside>
+
+  <div class="stage" id="stage" tabindex="0" role="img" aria-label="The shelf. Use the arrow keys to move along it, Enter to play"></div>
+
+  <div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49"/></svg><span class="tag" id="tag">Play · drag to spin</span></div>
+  <p class="cap" id="cap" aria-hidden="true"><i></i><span id="capt"></span></p>
+
+  <div class="dock">
+    <p class="hint">Scroll to browse · drag to spin · click the one in front to play</p>
+    <div class="deck">
+      <button class="pp" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+      <div class="np"><img id="np-art" alt="" width="40" height="40"><span><b id="np-title"></b><small id="np-by"></small></span></div>
+      <span class="time" id="np-time">0:00</span>
+      <span class="nav"><button id="prev" type="button" aria-label="Previous on the shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" type="button" aria-label="Next on the shelf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span>
+      <div class="seg" role="group" aria-label="Show">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="cd" aria-pressed="false">CD</button>
+        <button type="button" data-f="tape" aria-pressed="false">Tape</button>
+        <button type="button" data-f="vinyl" aria-pressed="false">Vinyl</button>
+      </div>
+      <i class="prog" aria-hidden="true"><b id="np-prog"></b></i>
+    </div>
   </div>
-
-  <div class="stage" id="stage" tabindex="0" role="img" aria-label="The record shelf. Use the arrow keys to move along it, Enter to play"></div>
-
-  <div class="rail" id="rail" aria-hidden="true"><i class="thumb" id="thumb"></i><b id="railtag"></b></div>
-  <p class="hint">Scroll, drag or use the arrow keys</p>
 </main>
 
 <aside class="player" id="player" hidden aria-label="Now playing">
   <div class="frame" id="frame"><div id="ytv"></div><div id="spv" hidden></div></div>
-  <div class="meta"><b id="p-title"></b><span id="p-by"></span></div>
-  <i class="prog" aria-hidden="true"><b id="p-prog"></b></i>
   <button class="x" id="p-close" type="button" aria-label="Stop and close the player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </aside>
 
@@ -69,7 +83,13 @@
   <ol class="songs" id="songs"></ol>
 </div>
 
-<noscript><p style="padding:24px;color:#fff">This page needs JavaScript. <a href="../">See every release on the Originals page</a>.</p></noscript>
+<noscript><p style="padding:24px">This page needs JavaScript. <a href="../">See every release on the Originals page</a>.</p></noscript>
 <script type="module" src="records.js"></script>
+<script>
+  // the header's Talent at Artium entry opens the avenue menu (back to the studio, or out to the building)
+  document.querySelectorAll('[data-taa-open]').forEach(function (a) {
+    a.addEventListener('click', function (e) { if (window.TAA && TAA.open && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); TAA.open(); } });
+  });
+</script>
 </body>
 </html>
